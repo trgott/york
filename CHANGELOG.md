@@ -2,6 +2,10 @@
 
 York, by Gottsch Digital LLC.
 
+## 2.0.1 (25 December 2026)
+
+- A letter grid on the name screen, so a name can be entered with a controller.
+
 ## 2.0.0 (25 December 2026)
 
 - You are now a time traveller from 2026. A new opening: the storm, the door of the Golden Plough, and 1741.
