@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>York</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud" hidden>
+  <section id="job"><p id="date"></p><p id="goal"></p><p id="obj"></p><p id="timer"></p></section>
+  <section id="stat">
+    <div id="heat" aria-label="Wanted level"></div>
+    <div class="bar" id="hp"><i></i><span>Health</span></div>
+    <div class="bar" id="wind"><i></i><span>Horse’s wind</span></div>
+    <p id="cash"></p>
+    <div class="resp"><span>Large states</span><b id="large"><i></i></b></div>
+    <div class="resp"><span>Small states</span><b id="small"><i></i></b></div>
+  </section>
+  <section id="mapbox"><canvas id="mini" width="190" height="190"></canvas><p id="zone"></p></section>
+  <section id="arm"><p id="wname"></p><div id="reload"><u></u><i></i></div><p id="wsub"></p></section>
+  <p id="prompt"></p>
+  <p id="toast" role="status"></p>
+</div>
+<div id="big" aria-live="assertive"></div>
+<div id="talk" hidden><canvas id="face" width="150" height="150"></canvas><div><h2 id="who"></h2><p id="line"></p><div id="choices"></div><p id="more"></p></div></div>
+<div id="modal" hidden><div id="sheet"></div></div>
+<script src="js/input.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/story.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/case.js"></script>
+<script src="js/men.js"></script>
+<script src="js/parley.js"></script>
+<script src="js/town.js"></script>
+<script src="js/sneak.js"></script>
+<script src="js/debate.js"></script>
+<script src="js/delve.js"></script>
+<script src="js/rpg.js"></script>
+<script src="js/lesson.js"></script>
+<script src="js/build.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
