@@ -15,7 +15,8 @@ window.BuildBot = { log, run(max = 900, stopJob = 9) {
   for (let i = 0; i < max && !G.build.done && G.build.job < stopJob; i++) {
     if (G.mode === 'ui') { Myst.talk(); if (G.mode === 'ui') { tap(0); step(4); } continue; }
     const w = Build.want(), was = sig(), b = G.build, t = Build.target(); if (w !== last) { log.push(`${Math.round(b.t - t0)}s j${b.job} ${w}`); last = w; }
-    if (w === 'rod') { drive(t, 150); down(); const h = G.spots.find(q => /Hannah/.test(q.label)); walk(h, 34, 1500); h.fn(); step(5); }
+    if (w === 'chain') { down(); walk(t, 30, 3000); G.build.tool = 5; Build.swing(); step(70); }
+    else if (w === 'rod') { drive(t, 150); down(); const h = G.spots.find(q => /Hannah/.test(q.label)); walk(h, 34, 1500); h.fn(); step(5); }
     else if (w === 'home') { down(); const d = G.spots.find(q => /Go into.*Plough/.test(q.label)); walk(d, 30, 2500); d.fn(); step(5); }
     else if (w === 'meet' || w === 'next') { drive(t, 150); use(/^Talk to/); }
     else if (w === 'inside') { const m = Build.cheat().marks[0]; if (b.carry.bench && m) { walk({ x: m[0], y: m[1] + 34 }, 10, 2000); step(4); } else use(/Go outside/); }

@@ -2,6 +2,11 @@
 
 York, by Gottsch Digital LLC.
 
+## 1.2.4 (26 December 2026)
+
+- The way home shows as a checklist: rod, mast timber, chain, raise, door. Pegging the chain is now a step you do yourself with the chain.
+- Fixed: every person showed a yellow mark, whether or not they had anything for you.
+
 ## 1.2.3 (25 December 2026)
 
 - Church raising: each family now walks from the farm to the wagon, rides in it as people you can see, and climbs down at the church lot.
