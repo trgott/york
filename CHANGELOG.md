@@ -2,6 +2,11 @@
 
 York, by Gottsch Digital LLC.
 
+## 2.0.2 (25 December 2026)
+
+- Every file is now loaded with the version number, so a browser that has played before always gets the new files together. This fixes the name screen showing as one long list.
+- The name box stays in view while you pick letters.
+
 ## 2.0.1 (25 December 2026)
 
 - A letter grid on the name screen, so a name can be entered with a controller.
