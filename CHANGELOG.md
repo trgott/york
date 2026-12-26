@@ -2,6 +2,10 @@
 
 York, by Gottsch Digital LLC.
 
+## 1.2.3 (25 December 2026)
+
+- Church raising: each family now walks from the farm to the wagon, rides in it as people you can see, and climbs down at the church lot.
+
 ## 1.2.2 (25 December 2026)
 
 - Every file is now loaded with the version number, so a browser that has played before always gets the new files together. This fixes the name screen showing as one long list.
