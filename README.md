@@ -2,7 +2,7 @@
 
 A game about building York, Pennsylvania, from its first survey in 1741 to 1766, on the town's real street grid.
 
-Created by Gottsch Digital LLC. Version 1.0.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`; the version number lives at the top of `js/build.js` and shows on the title screen's About page.
+Created by Gottsch Digital LLC. Version 1.1.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`; the version number lives at the top of `js/build.js` and shows on the title screen's About page.
 
 ## The game
 
@@ -14,6 +14,10 @@ Four jobs, each a real building on its real street, and each a different kind of
 - **Lutheran log church, 1744:** a church raising. Drive out to five farms, bring the families in by wagon, and the walls rise as they arrive. A bonus for doing it quickly.
 - **County Court House, 1754:** survey for George Stevenson. He names a crossing by its name today (Market, Pershing); you find it and drive the stake.
 - **Friends Meeting House, 1766:** William Willis has built it. You make six benches and carry them inside onto the chalk marks.
+
+Each later job brings a tool from the person who needs the work done: a horn that calls families to the wagon, a surveyor's chain that gives the distance to the crossing but not the way, and a saw that gets three benches from a log. Each job falls in its own season: autumn 1741, spring 1744, summer 1754, winter 1766.
+
+Around town there are people with small troubles (a broken axle, a lost sow, a cracked oven) who appear as the town grows, and twelve curiosities lying in the grass, each with a line of real history. The journal keeps track of both.
 
 Years pass between jobs: the woods grow back and more houses line the streets. A finished building opens: go in by the front door to meet people, run errands for shillings, buy a beer and the news at the Plough, and buy better tools from the peddler there. The Pack button (R on a keyboard, X on Xbox, Square on PS5) lets you put down what you are carrying or take things off the wagon.
 
@@ -37,7 +41,7 @@ From George Prowell's *History of York County* (1907), Gibson's (1886), Carter a
 - The Friends Meeting House, 135 West Philadelphia Street, was built in 1766 of brick by William Willis on land Nathan Hussey deeded to trustees; it is still in use.
 - Baltzer Spengler took lot 70 in November 1741 and the 1749 election was held at his unfinished public house. George Stevenson was deputy surveyor and clerk from 1749. James Smith was York's only lawyer for years (he arrived about 1750; the exact year is not settled).
 
-Invented: Kasper, the church elder, the five farm families, Stevenson's re-survey and his use of modern street names, that you made the meeting house benches, Hannah the peddler, every errand, everything anyone says, and that one wagoner did all this. The look of the log church is a guess. The kiln, the outcrop and the clay bank are placed for play.
+Invented: the seasons each job falls in, the horn, chain and saw being handed to you, every side-quest person, and where the curiosities lie (what each one says is true). Also invented: Kasper, the church elder, the five farm families, Stevenson's re-survey and his use of modern street names, that you made the meeting house benches, Hannah the peddler, every errand, everything anyone says, and that one wagoner did all this. The look of the log church is a guess. The kiln, the outcrop and the clay bank are placed for play.
 
 Liberties and doubts: the tavern probably began as one storey; 1741 is tradition; one source names the builder Michael; nobody has shown lot 120 is the tavern corner; the names Beaver, George, Philadelphia and King are not attested as early as 1741; where the stone and clay come from is a guess, and you may fell any tree for 'oak'; the ford before the bridge is inferred. Kasper the carpenter and all speech are invented.
 

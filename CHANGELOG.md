@@ -2,6 +2,13 @@
 
 York, by Gottsch Digital LLC.
 
+## 1.1.0 (25 December 2026)
+
+- Each job has its own season, seen on the ground and trees: autumn, spring, summer, winter.
+- Three new tools, each handed over at the start of a later job: horn, surveyor's chain, saw.
+- Six side quests, met by chance as the town grows.
+- Twelve curiosities to find, each with a note of real history.
+
 ## 1.0.0 (25 December 2026)
 
 First public version.

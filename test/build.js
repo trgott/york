@@ -17,9 +17,10 @@ window.BuildBot = { log, run(max = 900, stopJob = 9) {
     const w = Build.want(), was = sig(), b = G.build, t = Build.target(); if (w !== last) { log.push(`${Math.round(b.t - t0)}s j${b.job} ${w}`); last = w; }
     if (w === 'meet' || w === 'next') { drive(t, 150); use(/^Talk to/); }
     else if (w === 'inside') { const m = Build.cheat().marks[0]; if (b.carry.bench && m) { walk({ x: m[0], y: m[1] + 34 }, 10, 2000); step(4); } else use(/Go outside/); }
+    else if (w === 'folk' && Object.keys(b.fam).length % 2) { drive({ x: t.x + 300, y: t.y + 200 }, 100); G.build.tool = 4; Build.swing(); step(70); }
     else if (w === 'folk') { drive(t, 150); const sp = G.spots.filter(q => /aboard/.test(q.label)).sort((m, n) => dist(m, t) - dist(n, t))[0]; walk(sp, 40, 1500); sp.fn(); step(5); }
-    else if (w === 'survey') { const c = Build.cheat().cross; drive(c, 150); walk(c, 20, 3000); swing(3, 1); }
-    else if (w === 'saw') { down(); walk({ x: t.x, y: t.y + 30 }, 14, 3000); swing(0, 2); }
+    else if (w === 'survey') { const c = Build.cheat().cross; G.build.tool = 5; Build.swing(); step(70); log.push('chain: ' + document.getElementById('toast').textContent.slice(0, 70)); drive(c, 150); walk(c, 20, 3000); swing(3, 1); }
+    else if (w === 'saw') { down(); walk({ x: t.x, y: t.y + 30 }, 14, 3000); swing(6, 2); }
     else if (w === 'take') { down(); use(/Pick up benches/); }
     else if (w === 'place') { down(); if (!b.carry.bench) { step(30); } else use(/Go into.*Friends/); }
     else if (w === 'log') { const own = p().mount ? p() : p().own; let tr = World.trees.filter(q => !q.gone && !World.inBuilding(q.x, q.y)).sort((a, c) => dist(a, own) - dist(c, own))[0]; drive(tr, 110); tr = World.trees.filter(q => !q.gone).sort((a, c) => dist(a, p()) - dist(c, p()))[0]; walk(tr, 40, 1500); swing(0, 6); gather(); }
