@@ -2,6 +2,10 @@
 
 York, by Gottsch Digital LLC.
 
+## 1.3.0 (26 December 2026)
+
+- Anonymous play counts through TelemetryDeck: opened, new game, each job finished, the ending. Stated on the About page.
+
 ## 1.2.4 (26 December 2026)
 
 - The way home shows as a checklist: rod, mast timber, chain, raise, door. Pegging the chain is now a step you do yourself with the chain.

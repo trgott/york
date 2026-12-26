@@ -4,7 +4,7 @@ A time-travel game about York, Pennsylvania. You push open the door of the Golde
 
 The time travel is invented. The buildings, streets, dates and most of the people are real, and every finished job says which is which.
 
-Created by Gottsch Digital LLC. Version 1.2.4. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`; the version number lives at the top of `js/build.js` and in the `?v=` on every file in `index.html` (change both together, or browsers will mix old and new files) and shows on the title screen's About page.
+Created by Gottsch Digital LLC. Version 1.3.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`; the version number lives at the top of `js/build.js` and in the `?v=` on every file in `index.html` (change both together, or browsers will mix old and new files) and shows on the title screen's About page.
 
 ## The game
 
@@ -75,6 +75,8 @@ Then open http://localhost:8177. There is nothing to install or build. For a con
 | Journal | J | D-pad down | D-pad down |
 
 Progress is saved in the browser it is played in.
+
+The game counts plays anonymously with TelemetryDeck (`js/stats.js`): game opened, new game, each job finished, and the ending, with the version number. No names or cookies. A copy run on `localhost` marks its signals as tests.
 
 ## Files
 
