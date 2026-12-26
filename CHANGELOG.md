@@ -2,16 +2,16 @@
 
 York, by Gottsch Digital LLC.
 
-## 2.0.2 (25 December 2026)
+## 1.2.2 (25 December 2026)
 
 - Every file is now loaded with the version number, so a browser that has played before always gets the new files together. This fixes the name screen showing as one long list.
 - The name box stays in view while you pick letters.
 
-## 2.0.1 (25 December 2026)
+## 1.2.1 (25 December 2026)
 
 - A letter grid on the name screen, so a name can be entered with a controller.
 
-## 2.0.0 (25 December 2026)
+## 1.2.0 (25 December 2026)
 
 - You are now a time traveller from 2026. A new opening: the storm, the door of the Golden Plough, and 1741.
 - People notice: Eichelberger remarks on your clothes, Stevenson on your street names, Hannah on the fact that you never age.
