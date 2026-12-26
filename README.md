@@ -1,14 +1,16 @@
 # York
 
-A game about building York, Pennsylvania, from its first survey in 1741 to 1766, on the town's real street grid.
+A time-travel game about York, Pennsylvania. You push open the door of the Golden Plough Tavern in 2026 as lightning strikes, and find yourself on an empty lot in 1741. You help build the town on its real street grid, the years slipping past each time you sleep, and your last job is getting home.
 
-Created by Gottsch Digital LLC. Version 1.1.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`; the version number lives at the top of `js/build.js` and shows on the title screen's About page.
+The time travel is invented. The buildings, streets, dates and most of the people are real, and every finished job says which is which.
+
+Created by Gottsch Digital LLC. Version 2.0.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`; the version number lives at the top of `js/build.js` and shows on the title screen's About page.
 
 ## The game
 
 York from 1741 to 1766: a grid of streets staked out in the woods, and you with a horse, a wagon and four tools. Swing the axe at any tree, the pick at boulders, the shovel at the clay bank, and the hammer at the building. Walk over what you cut to pick it up (four in your arms), walk to the wagon to load it, and pull up at the lot to unload. Gallop a loaded wagon off the road or through the ford and the load slides off.
 
-Four jobs, each a real building on its real street, and each a different kind of work:
+Five jobs. Four are real buildings on their real streets, each a different kind of work, and the fifth gets you home:
 
 - **Golden Plough Tavern, 1741:** build it: stone, oak, brick you fire yourself, shingles you split.
 - **Lutheran log church, 1744:** a church raising. Drive out to five farms, bring the families in by wagon, and the walls rise as they arrive. A bonus for doing it quickly.
@@ -18,6 +20,8 @@ Four jobs, each a real building on its real street, and each a different kind of
 Each later job brings a tool from the person who needs the work done: a horn that calls families to the wagon, a surveyor's chain that gives the distance to the crossing but not the way, and a saw that gets three benches from a log. Each job falls in its own season: autumn 1741, spring 1744, summer 1754, winter 1766.
 
 Around town there are people with small troubles (a broken axle, a lost sow, a cracked oven) who appear as the town grows, and twelve curiosities lying in the grass, each with a line of real history. The journal keeps track of both.
+
+- **The way home, 1766:** Hannah the peddler has noticed you never age. Her plan uses Benjamin Franklin's lightning rod (real: Poor Richard's Almanack for 1753): buy an iron rod, raise a mast on the Plough, and walk through the door when the storm strikes.
 
 Years pass between jobs: the woods grow back and more houses line the streets. A finished building opens: go in by the front door to meet people, run errands for shillings, buy a beer and the news at the Plough, and buy better tools from the peddler there. The Pack button (R on a keyboard, X on Xbox, Square on PS5) lets you put down what you are carrying or take things off the wagon.
 
@@ -41,7 +45,7 @@ From George Prowell's *History of York County* (1907), Gibson's (1886), Carter a
 - The Friends Meeting House, 135 West Philadelphia Street, was built in 1766 of brick by William Willis on land Nathan Hussey deeded to trustees; it is still in use.
 - Baltzer Spengler took lot 70 in November 1741 and the 1749 election was held at his unfinished public house. George Stevenson was deputy surveyor and clerk from 1749. James Smith was York's only lawyer for years (he arrived about 1750; the exact year is not settled).
 
-Invented: the seasons each job falls in, the horn, chain and saw being handed to you, every side-quest person, and where the curiosities lie (what each one says is true). Also invented: Kasper, the church elder, the five farm families, Stevenson's re-survey and his use of modern street names, that you made the meeting house benches, Hannah the peddler, every errand, everything anyone says, and that one wagoner did all this. The look of the log church is a guess. The kiln, the outcrop and the clay bank are placed for play.
+Invented: the time traveller and everything about getting here and home, the rod on the Plough, the seasons each job falls in, the horn, chain and saw being handed to you, every side-quest person, and where the curiosities lie (what each one says is true). Also invented: Kasper, the church elder, the five farm families, Stevenson's re-survey and his use of modern street names, that you made the meeting house benches, Hannah the peddler, every errand, everything anyone says, and that one wagoner did all this. The look of the log church is a guess. The kiln, the outcrop and the clay bank are placed for play.
 
 Liberties and doubts: the tavern probably began as one storey; 1741 is tradition; one source names the builder Michael; nobody has shown lot 120 is the tavern corner; the names Beaver, George, Philadelphia and King are not attested as early as 1741; where the stone and clay come from is a guess, and you may fell any tree for 'oak'; the ford before the bridge is inferred. Kasper the carpenter and all speech are invented.
 

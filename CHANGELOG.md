@@ -2,6 +2,13 @@
 
 York, by Gottsch Digital LLC.
 
+## 2.0.0 (25 December 2026)
+
+- You are now a time traveller from 2026. A new opening: the storm, the door of the Golden Plough, and 1741.
+- People notice: Eichelberger remarks on your clothes, Stevenson on your street names, Hannah on the fact that you never age.
+- A fifth and last job, the way home: an iron rod, a mast on the Plough, Franklin's lightning rod, and the door in a thunderstorm.
+- An ending back in 2026, with what still stands today.
+
 ## 1.1.0 (25 December 2026)
 
 - Each job has its own season, seen on the ground and trees: autumn, spring, summer, winter.
