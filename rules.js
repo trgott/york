@@ -31,28 +31,41 @@ const Rose = (() => {
     return out;
   }
   const spread = (set, ways, g) => [...new Set(set.flatMap(n => ways.flatMap(k => adj[k][n])))].filter(n => !g.tecs.includes(n));
-  // the White Rose moves, then the detectives. Returns what happened, for the screen to tell
-  function play(g, m, twice) {
+  // the White Rose's own move. Returns what happened, for the screen to tell; the last log entry says whether it was the first half of a double
+  function rose(g, m, twice) {
     if (g.over) return []; const ev = []; g.turn++; g.pos = m.to; if (m.dark) g.dark--; else g.my[m.way]--; if (twice && g.twice > 0 && g.turn < g.cfg.turns) g.twice--; else twice = false;
     g.maybe = spread(g.maybe, m.dark ? [...WAYS, 'creek'] : [m.way], g); const drop = g.drops.includes(m.to) && !g.done.includes(m.to), seen = g.cfg.seen.includes(g.turn) || drop;
-    g.log.push({ turn: g.turn, way: m.dark ? 'dark' : m.way, at: seen ? m.to : null, drop });
+    g.log.push({ turn: g.turn, way: m.dark ? 'dark' : m.way, at: seen ? m.to : null, drop, twice: !!twice });
     if (drop) { g.done.push(m.to); ev.push({ type: 'drop', at: m.to }); }
     if (seen) { g.maybe = [m.to]; g.last = m.to; g.lastTurn = g.turn; if (!drop) ev.push({ type: 'seen', at: m.to }); }
-    const left = g.drops.filter(d => !g.done.includes(d));
-    if (twice) { g.log[g.log.length - 1].twice = true; if (!moves(g).length) { g.over = 'cornered'; ev.push({ type: 'cornered' }); } return ev; }
-    g.tecs.forEach((t, i) => {
-      // each detective takes a different guess at where she is, and closes on it; when the guesses are many, they also watch the drops
-      const cand = g.maybe.length ? g.maybe : [g.last == null ? g.tecs[0] : g.last], goal = cand.slice().sort((a, b) => D[t][a] - D[t][b])[Math.min(cand.length - 1, Math.floor(i * cand.length / g.tecs.length))];
-      const guard = g.maybe.length > 6 && left.length ? left[i % left.length] : null, tx = g.tix[i], how = {}; for (const k of ['trolley', 'bus', 'foot']) if (tx[k] > 0) for (const n of adj[k][t]) if (!how[n] || tx[k] >= tx[how[n]]) how[n] = k; const opts = [t, ...Object.keys(how).map(Number)].filter(n => n === t || !g.tecs.includes(n));
-      const score = n => (guard != null ? D[n][guard] * 0.7 : 0) + D[n][goal] + cand.reduce((s, q) => s + D[n][q], 0) / cand.length * 0.6 - Math.min(...g.tecs.filter((o, j) => j !== i).map(o => D[n][o]), 4) * 0.25 + (n === t ? 0.4 : 0) + g.rnd() * 0.05;
-      let best = opts[0]; for (const n of opts) if (g.maybe.includes(n) && g.maybe.length <= 2) { best = n; break; } else if (score(n) < score(best)) best = n;
-      if (best !== t) { tx[how[best]]--; g.my[how[best]]++; ev.push({ type: 'tec', i, from: t, to: best, way: how[best] }); g.tecs[i] = best; } g.maybe = g.maybe.filter(n => n !== best);
-    });
-    if (g.tecs.includes(g.pos)) { g.over = 'caught'; ev.push({ type: 'caught', by: g.tecs.indexOf(g.pos) }); }
-    else if (g.turn >= g.cfg.turns) { g.over = 'won'; ev.push({ type: 'won' }); }
-    else if (!moves(g).length) { g.over = 'cornered'; ev.push({ type: 'cornered' }); }
+    if (twice && !moves(g).length) { g.over = 'cornered'; ev.push({ type: 'cornered' }); }
     return ev;
   }
-  return { M, nodes, E, adj, D, CFG, TECS, WAYS, fresh, moves, play };
+  // where detective i may go: { to, way }, one for each pass she still holds
+  function tecOpts(g, i) { const t = g.tecs[i], out = []; for (const k of WAYS) if (g.tix[i][k] > 0) for (const n of adj[k][t]) if (!g.tecs.includes(n)) out.push({ to: n, way: k }); return out; }
+  // the computer's choice for detective i, or null to stay put. Each takes a different guess at where she is and closes on it; when the guesses are many, they also watch the roses still to be left
+  function tecAI(g, i) {
+    const t = g.tecs[i], left = g.drops.filter(d => !g.done.includes(d)), cand = g.maybe.length ? g.maybe : [g.last == null ? g.tecs[0] : g.last], goal = cand.slice().sort((a, b) => D[t][a] - D[t][b])[Math.min(cand.length - 1, Math.floor(i * cand.length / g.tecs.length))];
+    const guard = g.maybe.length > 6 && left.length ? left[i % left.length] : null, tx = g.tix[i], how = {}; for (const k of ['trolley', 'bus', 'foot']) if (tx[k] > 0) for (const n of adj[k][t]) if (!how[n] || tx[k] >= tx[how[n]]) how[n] = k; const opts = [t, ...Object.keys(how).map(Number)].filter(n => n === t || !g.tecs.includes(n));
+    const score = n => (guard != null ? D[n][guard] * 0.7 : 0) + D[n][goal] + cand.reduce((s, q) => s + D[n][q], 0) / cand.length * 0.6 - Math.min(...g.tecs.filter((o, j) => j !== i).map(o => D[n][o]), 4) * 0.25 + (n === t ? 0.4 : 0) + g.rnd() * 0.05;
+    let best = opts[0]; for (const n of opts) if (g.maybe.includes(n) && g.maybe.length <= 2) { best = n; break; } else if (score(n) < score(best)) best = n;
+    return best === t ? null : { to: best, way: how[best] };
+  }
+  // detective i makes move m (null: stays). Her pass goes to the White Rose
+  function tecGo(g, i, m, ev = []) {
+    if (g.over) return ev; if (m) { g.tix[i][m.way]--; g.my[m.way]++; ev.push({ type: 'tec', i, from: g.tecs[i], to: m.to, way: m.way }); g.tecs[i] = m.to; } g.maybe = g.maybe.filter(n => n !== g.tecs[i]);
+    if (g.tecs[i] === g.pos) { g.over = 'caught'; ev.push({ type: 'caught', by: i }); } return ev;
+  }
+  // after the last detective: is it over?
+  function finish(g, ev = []) { if (g.over) return ev; if (g.turn >= g.cfg.turns) { g.over = 'won'; ev.push({ type: 'won' }); } else if (!moves(g).length) { g.over = 'cornered'; ev.push({ type: 'cornered' }); } return ev; }
+  // a whole round when the player is the White Rose: she moves, then every detective
+  function play(g, m, twice) { const ev = rose(g, m, twice); if (g.over || g.log[g.log.length - 1].twice) return ev; g.tecs.forEach((t, i) => tecGo(g, i, tecAI(g, i), ev)); return finish(g, ev); }
+  // the computer's White Rose: keep away from the detectives, keep ways out open, go dark when they are close, and double when one is at her elbow
+  function roseAI(g) {
+    const ms = moves(g); if (!ms.length) return null; const left = g.drops.filter(d => !g.done.includes(d)), near0 = Math.min(...g.tecs.map(t => D[t][g.pos]));
+    const sc = m => { const near = Math.min(...g.tecs.map(t => D[t][m.to])), exits = new Set(WAYS.flatMap(k => adj[k][m.to]).filter(n => g.tecs.every(t => D[t][n] > 1))).size, shown = g.cfg.seen.includes(g.turn + 1); if (near <= 1) return -50 + near * 10; return Math.min(near, 4) * 3 + Math.min(exits, 4) * 0.8 - (m.dark ? (m.way === 'creek' ? 0.3 : near <= 2 && !shown ? 0.8 : 3) : 0) + (left.includes(m.to) && near >= 4 ? 0.5 : 0) + g.rnd(); };
+    return { m: ms.sort((a, b) => sc(b) - sc(a))[0], twice: g.twice > 0 && near0 <= 1 && g.turn < g.cfg.turns - 1 };
+  }
+  return { M, nodes, E, adj, D, CFG, TECS, WAYS, fresh, moves, play, rose, tecOpts, tecAI, tecGo, finish, roseAI };
 })();
 if (typeof module !== 'undefined') module.exports = Rose;

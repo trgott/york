@@ -2,6 +2,11 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.7.0 (27 December 2026)
+
+- Play either side: be the White Rose, or be the detectives against a computer White Rose. As the detectives, choose three, four or five, and which of them you move yourself; the computer moves the rest.
+- A travel ledger of 24 squares: how the White Rose went on each move, and her spot on the moves she is seen.
+
 ## 1.6.1 (27 December 2026)
 
 - The pursuers are detectives again: festival volunteers playing the Thorn Detective Agency.

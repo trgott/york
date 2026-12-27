@@ -2,7 +2,12 @@
 
 A hidden-movement chase across present-day York, Pennsylvania. Once a year the White Rose City plays tag with itself: you are the White Rose, and the detectives of the Thorn team, all played by the computer, are trying to land on your spot before midnight. Last 24 moves and you win. For one night the old trolleys run again.
 
-Created by Gottsch Digital LLC. Version 1.6.1. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
+Created by Gottsch Digital LLC. Version 1.7.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
+
+## Two ways to play
+
+- **Be the White Rose.** The computer plays three, four or five detectives.
+- **Be the detectives.** Choose three, four or five, and which of them you move yourself (all of them, or as few as one); the computer moves the rest and plays the White Rose. You never see her. A travel ledger shows how she went on each move and the spot she was seen at on moves 3, 8, 13, 18 and 24.
 
 ## Rules
 
