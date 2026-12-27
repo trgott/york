@@ -13,7 +13,7 @@ const Rose = (() => {
   // tickets: each detective starts with tix, the White Rose with mine, and every ticket a detective spends is handed to her. She has one dark ticket for each detective
   const CFG = { turns: 24, drops: 4, seen: [3, 8, 13, 18, 24], tecs: 5, twice: 2, tix: { foot: 10, bus: 8, trolley: 4 }, mine: { foot: 4, bus: 3, trolley: 3 } };
   const DROPS = nodes.filter(q => q.place).map(q => q.i);
-  const TECS = ['Thorn', 'Briar', 'Bramble', 'Burr', 'Nettle'];
+  const TECS = ['Detective Thorn', 'Detective Briar', 'Detective Bramble', 'Detective Burr', 'Detective Nettle'];
 
   function fresh(rnd = Math.random, cfg = {}) {
     const c = { ...CFG, ...cfg }, pick = a => a[Math.floor(rnd() * a.length)], all = nodes.map(q => q.i), tecs = [];

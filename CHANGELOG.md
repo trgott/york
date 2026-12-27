@@ -2,6 +2,11 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.6.1 (27 December 2026)
+
+- The pursuers are detectives again: festival volunteers playing the Thorn Detective Agency.
+- Detectives are easier to find: each has her own colour, a pin with a pulsing ring over her spot, an arrow at the edge of the screen when she is off it, and her distance from you in the panel.
+
 ## 1.6.0 (27 December 2026)
 
 - A new story to fit the map: The White Rose Chase, a festival game of tag across present-day York. Detectives become chasers, tickets become passes, sightings become phone pings, deliveries become white roses left at landmarks, and the boat is a kayak. The heritage trolleys are invented and say so.
