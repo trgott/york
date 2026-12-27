@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.5.1 (27 December 2026)
+
+- Keyboard and mouse are a complete way to play: click any spot you can reach by any ticket to choose it, click again to go. The hints switch between keyboard, mouse and controller as you use them.
+
 ## 1.5.0 (27 December 2026)
 
 - The White Rose is now the only game on the site. The builder game York is removed.

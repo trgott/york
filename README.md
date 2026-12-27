@@ -2,7 +2,7 @@
 
 A hidden-movement chase across York, Pennsylvania. You are the White Rose, slipping about town by night; the detectives of the Thorn Detective Agency, all played by the computer, are trying to land on your spot. Last 24 moves and you win.
 
-Created by Gottsch Digital LLC. Version 1.5.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
+Created by Gottsch Digital LLC. Version 1.5.1. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
 
 ## Rules
 
@@ -16,7 +16,7 @@ Created by Gottsch Digital LLC. Version 1.5.0. © 2026 Gottsch Digital LLC. All 
 
 ## Controls
 
-Controller: LB/RB how to travel, stick or D-pad where to, A go, Y double move, X whole map, LT/RT zoom, right stick look around. Keyboard: 1 to 4, arrows, Enter, T, M, minus and plus, I J K L. Mouse: click, wheel, drag.
+Controller: LB/RB how to travel, stick or D-pad where to, A go, Y double move, X whole map, LT/RT zoom, right stick look around. Keyboard: 1 to 4, arrows, Enter, T, M, minus and plus, I J K L. Mouse alone also works: click any spot you can reach to choose it, click again to go; wheel zooms, drag looks around.
 
 ## True and invented
 
