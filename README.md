@@ -4,7 +4,7 @@ A time-travel game about York, Pennsylvania. You push open the door of the Golde
 
 The time travel is invented. The buildings, streets, dates and most of the people are real, and every finished job says which is which.
 
-Created by Gottsch Digital LLC. Version 1.4.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`; the version number lives at the top of `js/build.js` and in the `?v=` on every file in `index.html` (change both together, or browsers will mix old and new files) and shows on the title screen's About page.
+Created by Gottsch Digital LLC. Version 1.4.1. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`; the version number lives at the top of `js/build.js` and in the `?v=` on every file in `index.html` (change both together, or browsers will mix old and new files) and shows on the title screen's About page.
 
 ## The game
 
@@ -61,6 +61,10 @@ In `whiterose/`, reached from the title screen. York, 1926, during Prohibition. 
 - You move, then every detective moves. They always learn how you travelled (foot, trolley, motor cab) but only see where you are on certain moves, and whenever you make a delivery.
 - A dark move hides how you travelled, and is the only way onto the rowing boat on the Codorus, which no detective can use.
 - Last 24 moves without being caught. Deliveries are optional and each one gives you away.
+- Every spot is numbered. A red ring is a trolley stop, a yellow ring a cab rank, a blue ring a boat landing.
+- You have two double moves: two moves before the detectives get one.
+- Each detective has a limited number of foot, trolley and cab tickets, shown on screen.
+- Controller: LB/RB choose how to travel, stick chooses where, A goes, Y is a double move, X shows the whole map.
 
 The board is York's real street layout, with West York, North York and the edges of the neighbouring townships: 204 real intersections. The geometry comes from OpenStreetMap (© OpenStreetMap contributors, Open Database License) and is built into `whiterose/map.js` by `tools/whiterose_map.py`.
 

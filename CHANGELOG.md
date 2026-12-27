@@ -2,6 +2,14 @@
 
 York, by Gottsch Digital LLC.
 
+## 1.4.1 (27 December 2026)
+
+The White Rose:
+- Every spot numbered, with coloured rings for trolley stops, cab ranks and boat landings, and a legend.
+- A travel bar: choose how to travel, then where. Built for a controller.
+- Double moves, and limited tickets for each detective, shown in a panel.
+- A wider creek, with the boat route drawn along it.
+
 ## 1.4.0 (27 December 2026)
 
 - A second game on the title screen: The White Rose. Outrun five computer detectives across York's real street map in 1926, with dark moves and a boat on the Codorus.
