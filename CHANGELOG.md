@@ -2,6 +2,11 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.8.0 (27 December 2026)
+
+- Bus and trolley routes rebuilt to nest like a board: every trolley stop is a bus stop and every bus stop a foot spot. Four trolley lines along Market, George, Carlisle Avenue and Queen, with long hops; bus lines along the main streets with a stop every few blocks.
+- Leaving a rose is explained on screen: flags are labelled, and the count says how.
+
 ## 1.7.0 (27 December 2026)
 
 - Play either side: be the White Rose, or be the detectives against a computer White Rose. As the detectives, choose three, four or five, and which of them you move yourself; the computer moves the rest.

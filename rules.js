@@ -3,9 +3,9 @@
 // York today, on its real streets (see map.js). The list of liberties is in the README.
 const Rose = (() => {
   const M = typeof RoseMap !== 'undefined' ? RoseMap : require('./map.js');
-  const nodes = M.nodes.map(([x, y, name], i) => ({ i, x, y, name: M.place[i] || name, place: !!M.place[i], cab: M.hubs.includes(i), landing: M.landings.includes(i) })), N = nodes.length;
-  // three ways about: on foot everywhere, the bus along the main streets, and the trolley, a few stops far apart. (In map.js the bus routes are filed as trolley and the trolley stops as motor.)
-  const E = { foot: M.foot, bus: M.trolley, trolley: M.motor, creek: M.creek };
+  const nodes = M.nodes.map(([x, y, name], i) => ({ i, x, y, name: M.place[i] || name, place: !!M.place[i], landing: M.landings.includes(i) })), N = nodes.length;
+  // three ways about, nested: every spot is a foot spot, some are also bus stops, and a few of those are also trolley stops
+  const E = { foot: M.foot, bus: M.bus, trolley: M.trolley, creek: M.creek };
   const adj = {}; for (const k in E) { adj[k] = nodes.map(() => []); for (const [a, b] of E[k]) { adj[k][a].push(b); adj[k][b].push(a); } }
   const WAYS = ['foot', 'bus', 'trolley'], dadj = nodes.map((n, i) => [...new Set(WAYS.flatMap(k => adj[k][i]))]);
   const D = nodes.map((n, s) => { const d = new Array(N).fill(99); d[s] = 0; const q = [s]; for (let h = 0; h < q.length; h++) for (const m of dadj[q[h]]) if (d[m] > d[q[h]] + 1) { d[m] = d[q[h]] + 1; q.push(m); } return d; });

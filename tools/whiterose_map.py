@@ -1,4 +1,5 @@
 import json,math,collections,re,sys
+OUT=sys.argv[1] if len(sys.argv)>1 else '/Users/travis/Developer/York-Game/map.js'
 d=json.load(open('york.json')); els=d['elements']
 LAT0,LON0=39.9626,-76.7277
 def xy(lat,lon): return ((lon-LON0)*math.cos(math.radians(LAT0))*111320,(LAT0-lat)*110540)
@@ -79,22 +80,46 @@ def chain(name):
             n=min(nx,key=lambda n:math.hypot(P[n][0]-P[path[-1]][0],P[n][1]-P[path[-1]][1])); path.append(n); left.discard(n)
         out.append(path)
     return out
-trolley=set()
-for name in ['Market Street','George Street','Queen Street','Princess Street','Roosevelt Avenue','Philadelphia Street']:
+# ---------- bus and trolley, nested like a board: every trolley stop is a bus stop, every bus stop is a foot spot ----------
+# Trolley: four lines, few stops, far apart. Streetcars really ran on Market and George; the Carlisle Avenue and Queen Street lines are a guess.
+# Bus: lines along the main streets, a stop every few blocks. A line joins each of its stops to the next one along the street.
+TROLLEY_ST=['Market Street','George Street','Carlisle Avenue','Queen Street']
+BUS_ST=TROLLEY_ST+['Carlisle Road','Philadelphia Street','Princess Street','College Avenue','Roosevelt Avenue','Richland Avenue','Sherman Street','Jackson Street','Parkway Boulevard','Albemarle Street','Newberry Street','Pennsylvania Avenue','Rathton Road','Hill Street','Belvidere Avenue','Pine Street']
+dist=lambda a,b: math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1])
+def lines(streets): return [(n,p) for n in streets for p in chain(n) if len(p)>=2]
+def pick(streets,gap,first=()):
+    ls=lines(streets); on=collections.Counter(n for _,p in ls for n in set(p)); ends={p[0] for _,p in ls}|{p[-1] for _,p in ls}; rank={}
+    for k,(_,p) in enumerate(ls):
+        for n in p: rank.setdefault(n,k)
+    # where two lines cross is always a stop (you change there); then the ends of lines; then fill in, the main streets first, from the middle of town outwards
+    out=list(first)+[n for n in on if on[n]>1 and n not in first and not first]
+    for n in sorted(on,key=lambda n:(-(n in ends),rank[n],math.hypot(*P[n]))):
+        if n not in out and all(dist(n,o)>=gap for o in out): out.append(n)
+    return set(out),ls
+def link(stops,ls):
+    e=set()
+    for _,p in ls:
+        st=[n for n in p if n in stops]
+        for a,b in zip(st,st[1:]): e.add((min(a,b),max(a,b)))
+    return e
+def comps(nodes,edges):
     g=collections.defaultdict(set)
-    for x,y in byname[name]: g[x].add(y); g[y].add(x)
-    for m in g:
-        for x in g[m]:
-            for y in g[m]:
-                if x<y:
-                    v1=(P[m][0]-P[x][0],P[m][1]-P[x][1]); v2=(P[y][0]-P[m][0],P[y][1]-P[m][1]); d1=math.hypot(*v1); d2=math.hypot(*v2)
-                    if (v1[0]*v2[0]+v1[1]*v2[1])/(d1*d2)>0.8 and d1+d2<1300: trolley.add((x,y))
-trolley-=set(foot)
-hubs=[min(range(N),key=lambda i:math.hypot(*P[i]))]
-while len(hubs)<11: hubs.append(max(range(N),key=lambda i:min(math.hypot(P[i][0]-P[h][0],P[i][1]-P[h][1]) for h in hubs)))
-motor=set()
-for h in hubs:
-    for o in sorted([x for x in hubs if x!=h],key=lambda o:math.hypot(P[h][0]-P[o][0],P[h][1]-P[o][1]))[:3]: motor.add((min(h,o),max(h,o)))
+    for a,b in edges: g[a].add(b); g[b].add(a)
+    left=set(nodes); out=[]
+    while left:
+        q=[left.pop()]; c=set(q)
+        while q:
+            for v in g[q.pop()]:
+                if v in left: left.discard(v); c.add(v); q.append(v)
+        out.append(c)
+    return sorted(out,key=len,reverse=True)
+tstops,tl=pick(TROLLEY_ST,700); trolley=link(tstops,tl)
+bstops,bl=pick(BUS_ST,310,first=sorted(tstops)); bus=link(bstops,bl); big1=comps({n for e in bus for n in e},bus)[0]; bus={e for e in bus if e[0] in big1}; bstops={n for e in bus for n in e}|tstops
+print('trolley stops',len(tstops),'edges',len(trolley),'parts',[len(c) for c in comps(tstops,trolley)])
+print('bus stops',len(bstops),'edges',len(bus),'parts',[len(c) for c in comps(bstops,bus)])
+for n,p in tl: print('  T',n,[names[i] for i in p if i in tstops])
+print('trolley stops not on a bus line',[names[i] for i in tstops if not any(i in e for e in bus)])
+for n,p in bl: print('  B',n,len([i for i in p if i in bstops]))
 # the creek: stitch the Codorus into one line, find the nodes beside it, in order
 segs=[w[2] for w in water if w[0]=='Codorus Creek']; linepts=[]
 used=set(); cur=max(segs,key=len)[:]; used.add(id(max(segs,key=len)))
@@ -124,7 +149,7 @@ land=[i for _,i in land]
 land=[land[round(k*(len(land)-1)/4)] for k in range(5)]; boat=set()
 for a,b in zip(land,land[1:]): boat.add((min(a,b),max(a,b)))
 boat={e for e in boat if e[0]!=e[1]}
-print('trolley',len(trolley),'motor',len(motor),'hubs',[names[h] for h in hubs],'landings',len(land),'boat',len(boat))
+print('landings',len(land),'boat',len(boat))
 def simp(pts,tol):
     if len(pts)<3: return pts
     a,b=pts[0],pts[-1]; L=math.hypot(b[0]-a[0],b[1]-a[1]) or 1e-9; mx=(0,0)
@@ -159,9 +184,9 @@ for e in els:
         ins=[p for p in pts if inbig(p)]
         towns.append({'name':e['tags']['name'],'lines':[flat(simp(run,8)) for m in e['members'] if m['type']=='way' and 'geometry' in m for run in clip([xy(g['lat'],g['lon']) for g in m['geometry']])]})
 out={'box':list(big),'nodes':[[round(P[i][0]),round(P[i][1]),names[i]] for i in range(N)],'place':{str(i):k for k,i in lmn.items()},
- 'foot':foot,'trolley':sorted(trolley),'motor':sorted(motor),'creek':sorted(boat),'hubs':hubs,'landings':land,
+ 'foot':foot,'bus':sorted(bus),'trolley':sorted(trolley),'creek':sorted(boat),'landings':land,
  'streets':streets,'water':[flat(simp(r,4)) for r in clip(creek)],'rail':[flat(simp(r,6)) for pts in rail for r in clip(pts)],'towns':towns}
 s='// York street geometry: (c) OpenStreetMap contributors, ODbL. Built by a script from an Overpass extract; coordinates are metres east and south of Continental Square.\nconst RoseMap = '+json.dumps(out,separators=(',',':'))+';\nif (typeof module !== "undefined") module.exports = RoseMap;\n'
-open('/Users/travis/Developer/York-Game/map.js','w').write(s); print('map.js',len(s)//1024,'KB','towns',[t['name'] for t in towns])
+open(OUT,'w').write(s); print('map.js',len(s)//1024,'KB','towns',[t['name'] for t in towns])
 print('LANDINGS',[(names[i],round(nearest_on(P[i])[0])) for i in land])
 print('creek pts',len(creek),'span',round(min(p[0] for p in creek)),round(max(p[0] for p in creek)),round(min(p[1] for p in creek)),round(max(p[1] for p in creek)))
