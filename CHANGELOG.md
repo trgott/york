@@ -2,6 +2,10 @@
 
 York, by Gottsch Digital LLC.
 
+## 1.4.0 (27 December 2026)
+
+- A second game on the title screen: The White Rose. Outrun five computer detectives across York's real street map in 1926, with dark moves and a boat on the Codorus.
+
 ## 1.3.0 (26 December 2026)
 
 - Anonymous play counts through TelemetryDeck: opened, new game, each job finished, the ending. Stated on the About page.

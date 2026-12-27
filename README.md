@@ -4,7 +4,7 @@ A time-travel game about York, Pennsylvania. You push open the door of the Golde
 
 The time travel is invented. The buildings, streets, dates and most of the people are real, and every finished job says which is which.
 
-Created by Gottsch Digital LLC. Version 1.3.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`; the version number lives at the top of `js/build.js` and in the `?v=` on every file in `index.html` (change both together, or browsers will mix old and new files) and shows on the title screen's About page.
+Created by Gottsch Digital LLC. Version 1.4.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`; the version number lives at the top of `js/build.js` and in the `?v=` on every file in `index.html` (change both together, or browsers will mix old and new files) and shows on the title screen's About page.
 
 ## The game
 
@@ -53,6 +53,18 @@ Liberties and doubts: the tavern probably began as one storey; 1741 is tradition
 A top-down action-adventure in the browser, drawn like a Game Boy Advance game. You carry the mail for Congress in York, Pennsylvania, in October 1777, and somebody is trying to wreck tomorrow's vote. You explore the town, race the smith, chase a pig, earn tools (a lantern, lockpicks), work through two cellars of levers, gates, pressure plates and locks, sneak past guards at night, and ride for the Court House with the proof. When you deliver it, the vote goes the way it really went: 10 to 1.
 
 The box at the top left always shows the goal, your tools and the next step, and your map marks where to go. Nobody has to be argued into anything: the real delegates are characters who give you jobs and pay for help.
+
+## The White Rose (a second game)
+
+In `whiterose/`, reached from the title screen. York, 1926, during Prohibition. You are the White Rose, delivering to the best addresses in town; the detectives of the Thorn Detective Agency, all played by the computer, hunt you across the map until dawn.
+
+- You move, then every detective moves. They always learn how you travelled (foot, trolley, motor cab) but only see where you are on certain moves, and whenever you make a delivery.
+- A dark move hides how you travelled, and is the only way onto the rowing boat on the Codorus, which no detective can use.
+- Last 24 moves without being caught. Deliveries are optional and each one gives you away.
+
+The board is York's real street layout, with West York, North York and the edges of the neighbouring townships: 204 real intersections. The geometry comes from OpenStreetMap (© OpenStreetMap contributors, Open Database License) and is built into `whiterose/map.js` by `tools/whiterose_map.py`.
+
+True: the streets, creek, railroad and borough lines; Prohibition; the trolleys; the delivery landmarks and what is said about them. Invented: the White Rose, the Thorn Detective Agency and its detectives. Liberties: the map is today's streets, so some are newer than 1926 (the modern highways are left out); the trolley routes follow streets that had lines but are approximate; the cab ranks and the boat landings are placed for play.
 
 ## Play
 
