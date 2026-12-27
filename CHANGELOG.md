@@ -1,6 +1,16 @@
 # Versions
 
-York, by Gottsch Digital LLC.
+The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
+
+## 1.5.0 (27 December 2026)
+
+- The White Rose is now the only game on the site. The builder game York is removed.
+- Every night starts with a shuffle: you and each detective draw a random starting spot.
+- Tickets: foot, bus and trolley. Each detective starts with 10, 8 and 4; you start with 4, 3 and 3 and are handed every ticket a detective spends. One dark ticket for each detective, two double moves.
+- Foot is white, bus is blue, trolley is red. Each spot is a pie with a slice for every way out of it, and every connection is drawn from stop to stop in its colour.
+- Only five boat landings, each a long row from the next.
+- Zoom with the triggers, look around with the right stick (or mouse wheel and drag).
+- Landmarks drawn on the map where they really stand.
 
 ## 1.4.1 (27 December 2026)
 

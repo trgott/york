@@ -119,9 +119,10 @@ def nearest_on(p):
         if dd<b[0]: b=(dd,k)
     return b
 land=sorted([(nearest_on(P[i])[1],i) for i in range(N) if nearest_on(P[i])[0]<230])
-land=[i for _,i in land]; boat=set()
+land=[i for _,i in land]
+# only a handful of landings, spread evenly down the creek, each a long row from the next
+land=[land[round(k*(len(land)-1)/4)] for k in range(5)]; boat=set()
 for a,b in zip(land,land[1:]): boat.add((min(a,b),max(a,b)))
-for a,b in zip(land,land[2:]): boat.add((min(a,b),max(a,b)))
 boat={e for e in boat if e[0]!=e[1]}
 print('trolley',len(trolley),'motor',len(motor),'hubs',[names[h] for h in hubs],'landings',len(land),'boat',len(boat))
 def simp(pts,tol):
@@ -161,6 +162,6 @@ out={'box':list(big),'nodes':[[round(P[i][0]),round(P[i][1]),names[i]] for i in 
  'foot':foot,'trolley':sorted(trolley),'motor':sorted(motor),'creek':sorted(boat),'hubs':hubs,'landings':land,
  'streets':streets,'water':[flat(simp(r,4)) for r in clip(creek)],'rail':[flat(simp(r,6)) for pts in rail for r in clip(pts)],'towns':towns}
 s='// York street geometry: (c) OpenStreetMap contributors, ODbL. Built by a script from an Overpass extract; coordinates are metres east and south of Continental Square.\nconst RoseMap = '+json.dumps(out,separators=(',',':'))+';\nif (typeof module !== "undefined") module.exports = RoseMap;\n'
-open('/Users/travis/Developer/York-Game/whiterose/map.js','w').write(s); print('map.js',len(s)//1024,'KB','towns',[t['name'] for t in towns])
+open('/Users/travis/Developer/York-Game/map.js','w').write(s); print('map.js',len(s)//1024,'KB','towns',[t['name'] for t in towns])
 print('LANDINGS',[(names[i],round(nearest_on(P[i])[0])) for i in land])
 print('creek pts',len(creek),'span',round(min(p[0] for p in creek)),round(max(p[0] for p in creek)),round(min(p[1] for p in creek)),round(max(p[1] for p in creek)))
