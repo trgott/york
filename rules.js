@@ -1,6 +1,6 @@
 'use strict';
 // The White Rose: rules, map and detectives. No drawing in here, so it can be run and tested without a browser.
-// York about 1926, on its real streets (see map.js). The list of liberties is in the README.
+// York today, on its real streets (see map.js). The list of liberties is in the README.
 const Rose = (() => {
   const M = typeof RoseMap !== 'undefined' ? RoseMap : require('./map.js');
   const nodes = M.nodes.map(([x, y, name], i) => ({ i, x, y, name: M.place[i] || name, place: !!M.place[i], cab: M.hubs.includes(i), landing: M.landings.includes(i) })), N = nodes.length;
@@ -13,7 +13,7 @@ const Rose = (() => {
   // tickets: each detective starts with tix, the White Rose with mine, and every ticket a detective spends is handed to her. She has one dark ticket for each detective
   const CFG = { turns: 24, drops: 4, seen: [3, 8, 13, 18, 24], tecs: 5, twice: 2, tix: { foot: 10, bus: 8, trolley: 4 }, mine: { foot: 4, bus: 3, trolley: 3 } };
   const DROPS = nodes.filter(q => q.place).map(q => q.i);
-  const TECS = ['Captain Thorn', 'Miss Briar', 'Mr. Bramble', 'Sergeant Burr', 'Mr. Nettle'];
+  const TECS = ['Thorn', 'Briar', 'Bramble', 'Burr', 'Nettle'];
 
   function fresh(rnd = Math.random, cfg = {}) {
     const c = { ...CFG, ...cfg }, pick = a => a[Math.floor(rnd() * a.length)], all = nodes.map(q => q.i), tecs = [];
