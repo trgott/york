@@ -2,7 +2,7 @@
 
 A hidden-movement chase across present-day York, Pennsylvania. Once a year the White Rose City plays tag with itself: you are the White Rose, and the detectives of the Thorn team, all played by the computer, are trying to land on your spot before midnight. Last 24 moves and you win. For one night the old trolleys run again.
 
-Created by Gottsch Digital LLC. Version 1.8.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
+Created by Gottsch Digital LLC. Version 1.9.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
 
 ## Two ways to play
 
@@ -18,7 +18,7 @@ Created by Gottsch Digital LLC. Version 1.8.0. © 2026 Gottsch Digital LLC. All 
 - The detectives learn how you travelled each move, and the festival app pings exactly where you are on moves 3, 8, 13, 18 and 24.
 - **Dark moves**, one for each detective, hide how you travelled and are the only way onto the kayak on the Codorus Creek, between five landings, where no detective can follow.
 - **Double moves**, two a night: two moves before the detectives get one.
-- Leaving a white rose at a gold flag is optional; each tells a true fact about York and gives your position away.
+- Roses (an option, on by default): leaving a white rose at a gold flag gives your position away but earns one more dark move, and tells a true fact about York. Switch roses off on the setup screen for a pure chase.
 
 ## Controls
 

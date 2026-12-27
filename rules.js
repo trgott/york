@@ -36,7 +36,7 @@ const Rose = (() => {
     if (g.over) return []; const ev = []; g.turn++; g.pos = m.to; if (m.dark) g.dark--; else g.my[m.way]--; if (twice && g.twice > 0 && g.turn < g.cfg.turns) g.twice--; else twice = false;
     g.maybe = spread(g.maybe, m.dark ? [...WAYS, 'creek'] : [m.way], g); const drop = g.drops.includes(m.to) && !g.done.includes(m.to), seen = g.cfg.seen.includes(g.turn) || drop;
     g.log.push({ turn: g.turn, way: m.dark ? 'dark' : m.way, at: seen ? m.to : null, drop, twice: !!twice });
-    if (drop) { g.done.push(m.to); ev.push({ type: 'drop', at: m.to }); }
+    if (drop) { g.done.push(m.to); g.dark++; ev.push({ type: 'drop', at: m.to }); }
     if (seen) { g.maybe = [m.to]; g.last = m.to; g.lastTurn = g.turn; if (!drop) ev.push({ type: 'seen', at: m.to }); }
     if (twice && !moves(g).length) { g.over = 'cornered'; ev.push({ type: 'cornered' }); }
     return ev;

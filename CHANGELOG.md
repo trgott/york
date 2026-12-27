@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.9.0 (27 December 2026)
+
+- Roses are now a trade: each rose you leave earns one more dark move, at the price of being seen there. Roses are an option on the White Rose setup screen, on by default.
+
 ## 1.8.0 (27 December 2026)
 
 - Bus and trolley routes rebuilt to nest like a board: every trolley stop is a bus stop and every bus stop a foot spot. Four trolley lines along Market, George, Carlisle Avenue and Queen, with long hops; bus lines along the main streets with a stop every few blocks.
