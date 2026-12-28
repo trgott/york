@@ -8,7 +8,7 @@ inb=lambda p:BOX[0]<=p[0]<=BOX[2] and BOX[1]<=p[1]<=BOX[3]
 def norm(n):
     m=re.match(r'^(North|South|East|West) (.+)$',n)
     return m.group(2) if m and len(m.group(2).split())>=2 else n
-NET=set('''Market Street|Philadelphia Street|King Street|Princess Street|College Avenue|North Street|Jackson Street|Maple Street|Springettsbury Avenue|Parkway Boulevard|Boundary Avenue|Prospect Street|George Street|Duke Street|Queen Street|Beaver Street|Pershing Avenue|Penn Street|Newberry Street|West Street|Hartley Street|Richland Avenue|Belvidere Avenue|Pine Street|Broad Street|Sherman Street|Albemarle Street|Highland Avenue|Adams Street|Carlisle Avenue|Carlisle Road|Roosevelt Avenue|Pennsylvania Avenue|Linden Avenue|Edgar Street|Hill Street|Arch Street|Mount Rose Avenue|Grantley Road|Country Club Road|Elmwood Boulevard|Kings Mill Road|Rathton Road|Loucks Mill Road|Poplar Street|Salem Avenue|Lincoln Street|Madison Avenue|Texas Avenue|Dewey Street|11th Avenue|Hokes Mill Road'''.split('|'))
+NET=set('''Market Street|Philadelphia Street|King Street|Princess Street|College Avenue|North Street|Jackson Street|Maple Street|Springettsbury Avenue|Parkway Boulevard|Boundary Avenue|Prospect Street|George Street|Duke Street|Queen Street|Beaver Street|Pershing Avenue|Penn Street|Newberry Street|West Street|Hartley Street|Richland Avenue|Belvidere Avenue|Pine Street|Broad Street|Sherman Street|Albemarle Street|Highland Avenue|Adams Street|Carlisle Avenue|Carlisle Road|Roosevelt Avenue|Pennsylvania Avenue|Linden Avenue|Edgar Street|Hill Street|Arch Street|Mount Rose Avenue|Grantley Road|Country Club Road|Elmwood Boulevard|Kings Mill Road|Rathton Road|Loucks Mill Road|Poplar Street|Salem Avenue|Lincoln Street|Madison Avenue|Texas Avenue|Dewey Street|11th Avenue|Hokes Mill Road|Fulton Street|Charles Street|Franklin Street|Girard Avenue|Courtland Street|Hoke Street|Pearl Street|Irving Road|Atlantic Avenue|Harrison Street|Elm Street'''.split('|'))
 pos={}; nst=collections.defaultdict(set); adj=collections.defaultdict(lambda: collections.defaultdict(set))
 bg=[]; water=[]; rail=[]
 for e in els:
@@ -31,6 +31,8 @@ for n in junc:
     for i,c in enumerate(cl):
         if math.hypot(c['x']-p[0],c['y']-p[1])<75: c['ids'].add(n); c['names']|=nst[n]; of[n]=i; break
     else: of[n]=len(cl); cl.append({'x':p[0],'y':p[1],'ids':{n},'names':set(nst[n])})
+# a spot sits in the middle of the corners it stands for, so the roads meet it
+for c in cl: c['x']=sum(pos[n][0] for n in c['ids'])/len(c['ids']); c['y']=sum(pos[n][1] for n in c['ids'])/len(c['ids'])
 edges=set(); geo={}
 for name,g in adj.items():
     for i,c in enumerate(cl):
@@ -123,7 +125,7 @@ def nm(c):
     if 'label' in c: return c['label']
     ns=sorted(c['names'],key=lambda n:(n not in('Market Street','George Street'),n)); return f"{short(ns[0])} and {short(ns[1])}" if short(ns[0])!=short(ns[1]) else f"{ns[0]} and {ns[1]}"
 names=[nm(c) for c in cl]
-LM={'Continental Square':(39.9626,-76.7277),'Central Market':(39.9634,-76.7296),'the Yorktowne Hotel':(39.9622,-76.7262),'the Strand Theatre':(39.9640,-76.7277),'the railroad station':(39.9668,-76.7262),'the Fairgrounds gate':(39.9560,-76.7500),'Penn Park':(39.9570,-76.7325),'Farquhar Park':(39.9712,-76.7370)}
+LM={'Continental Square':(39.9626,-76.7277),'Central Market':(39.9634,-76.7296),'the Yorktowne Hotel':(39.9622,-76.7262),'the Strand Theatre':(39.9640,-76.7277),'the railroad station':(39.9668,-76.7262),'the Fairgrounds gate':(39.9560,-76.7500),'Penn Park':(39.9564,-76.7274),'Farquhar Park':(39.9712,-76.7370)}
 lmn={}
 for k,(la,lo) in LM.items():
     p=xy(la,lo); i=min(range(N),key=lambda i:math.hypot(P[i][0]-p[0],P[i][1]-p[1])); d=math.hypot(P[i][0]-p[0],P[i][1]-p[1]); print(k,'->',names[i],round(d),'m')
@@ -144,7 +146,7 @@ def chain(name):
 # Trolley: few stops, far apart. Streetcars really ran on Market and George; Carlisle Avenue, Queen Street and the outer stretches are a guess.
 # Bus: lines along the main streets, a stop every few blocks. A line joins each of its stops to the next one along the street.
 TROLLEY_ST=['Market Street','George Street','Carlisle Avenue','Queen Street']
-BUS_ST=TROLLEY_ST+['Carlisle Road','Philadelphia Street','Princess Street','College Avenue','Roosevelt Avenue','Richland Avenue','Sherman Street','Jackson Street','Parkway Boulevard','Albemarle Street','Newberry Street','Pennsylvania Avenue','Rathton Road','Hill Street','Belvidere Avenue','Pine Street']
+BUS_ST=TROLLEY_ST+['Carlisle Road','Philadelphia Street','Princess Street','College Avenue','Roosevelt Avenue','Richland Avenue','Sherman Street','Jackson Street','Parkway Boulevard','Albemarle Street','Newberry Street','Pennsylvania Avenue','Rathton Road','Hill Street','Belvidere Avenue','Pine Street','King Street','Boundary Avenue','Highland Avenue']
 dist=lambda a,b: math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1])
 def lines(streets): return [(n,p) for n in streets for p in chain(n) if len(p)>=2]
 def pick(streets,gap,first=()):
@@ -242,7 +244,19 @@ for a,b,n in edges:
         for g_,o in ((a,b),(b,a)):
             if 'label' not in cl[g_] and 'label' in cl[o] and any(g_ in p for _,p in lines(BUS_ST)): gates.add(g_)
 print('campus gates with a bus stop',[names[g_] for g_ in gates])
-bstops,bl=pick(BUS_ST,310,first=sorted(tstops|gates)); bus=link(bstops,bl,700); big1=comps({n for e in bus for n in e},bus)[0]; bus={e for e in bus if e[0] in big1}; bstops={n for e in bus for n in e}|tstops
+bstops,bl=pick(BUS_ST,310,first=sorted(tstops|gates)); bus=link(bstops,bl,700); bstops={n for e in bus for n in e}|tstops
+# a line that shares no stop with the rest is carried along the road to the nearest stop that does, so no part of town has buses that go nowhere
+while True:
+    cs=sorted(comps({n for e in bus for n in e},bus),key=len,reverse=True)
+    if len(cs)<2: break
+    main=set(cs[0]); c=cs[-1]; best=None
+    for a in c:
+        for dd,b in sorted((dist(a,b),b) for b in main)[:3]:
+            w=walk(a,b)
+            if w and (best is None or sum(dist(x,y) for x,y in zip(w,w[1:]))<best[0]): best=(sum(dist(x,y) for x,y in zip(w,w[1:])),a,b)
+    if not best or best[0]>900: bus={e for e in bus if e[0] not in c}; print('bus line dropped',[names[n] for n in c][:4]); continue
+    join(bus,best[1],best[2]); print('bus line joined on',names[best[1]],'->',names[best[2]],round(best[0]),'m')
+bstops={n for e in bus for n in e}|tstops
 # a bus must take you further than a walk would: where two stops are next door on foot, one of them stops being a stop and the bus runs through
 def bdeg(n): return sum(1 for e in bus if n in e)
 def other(e,n): return e[1] if e[0]==n else e[0]
@@ -272,23 +286,54 @@ while True:
         if k not in bus or len(path)<len(via[k]): bus.add(k); via[k]=path if p<y else path[::-1]
     print('bus runs through',names[x],'(kept',names[p]+')')
 bstops={n for e in bus for n in e}|tstops
+# no part of town is left more than two walks from a bus: the corner furthest from one becomes a stop
+def fsteps(i):
+    g=collections.defaultdict(list)
+    for x,y in foot: g[x].append(y); g[y].append(x)
+    sn={i:0}; q=[i]
+    while q:
+        u=q.pop(0)
+        if u in bstops: return sn[u]
+        for v in g[u]:
+            if v not in sn: sn[v]=sn[u]+1; q.append(v)
+    return 99
+while True:
+    far=[(fsteps(i),math.hypot(*P[i]),i) for i in range(len(P)) if 'label' not in cl[i]]; far=[f for f in far if f[0]>=3]
+    if not far: break
+    n=max(far)[2]; w=min((walk(n,m) for m in bstops),key=lambda w:plen(w) if w else 1e9)
+    kk=(min(n,w[-1]),max(n,w[-1])); bus.add(kk); via[kk]=w if n<w[-1] else w[::-1]; bstops.add(n); print('bus stop added out at',names[n],'->',names[w[-1]],round(plen(w)),'m')
+def carry(strict):
+    for n in sorted(bstops,key=lambda n:math.hypot(*P[n])):
+        if bdeg(n)!=1: continue
+        # the way on must not double back along the road the bus came in by
+        own={x for e in bus if n in e for x in via[e]}-{n}; best=None
+        for m in bstops:
+            if m==n or m in own: continue
+            w=walk(n,m,own) or None
+            if w and len(w)>=3 and not any(x in bstops for x in w[1:-1]) and (not strict or plen(w)<=1400):
+                if best is None or plen(w)<best[0]: best=(plen(w),w)
+        if not best and not strict:
+            # last resort: ride on past the corners with no stop to the first stop met, even if the nearest way there shares a little road
+            for m in sorted(bstops-{n},key=lambda m:dist(n,m)):
+                w=walk(n,m,own) or walk(n,m)
+                if not w: continue
+                k=next(k for k in range(1,len(w)) if w[k] in bstops); w=w[:k+1]
+                if k>=2 and (min(n,w[-1]),max(n,w[-1])) not in bus: best=(plen(w),w); break
+        if not best and not strict and n not in tstops:
+            # nowhere to carry on to: the line ends one stop sooner instead
+            for e in [e for e in bus if n in e]: bus.discard(e)
+            bstops.discard(n); print('bus line drawn back from',names[n]); continue
+        if not best: print('bus line still ends at',names[n]) if not strict else None; continue
+        w=best[1]; hops=[w]
+        if best[0]>1000 and len(w)>=5:
+            k=min(range(2,len(w)-2),key=lambda k:abs(plen(w[:k+1])-best[0]/2)); hops=[w[:k+1],w[k:]]
+        for h in hops:
+            a_,b_=h[0],h[-1]; kk=(min(a_,b_),max(a_,b_)); bus.add(kk); via[kk]=h if a_<b_ else h[::-1]; bstops.add(a_); bstops.add(b_)
+        print('bus line carried on',[names[h[0]] for h in hops]+[names[w[-1]]],round(best[0]),'m')
 # no bus line just stops: a last stop carries on by road to another stop, always at least two walks away, with a stop on the way if the ride would be long
 plen=lambda path: sum(dist(u,v) for u,v in zip(path,path[1:]))
-for n in sorted(bstops,key=lambda n:math.hypot(*P[n])):
-    if bdeg(n)!=1: continue
-    best=None
-    for m in bstops:
-        if m==n or (min(n,m),max(n,m)) in bus: continue
-        w=walk(n,m)
-        if w and len(w)>=3 and not any(x in bstops for x in w[1:-1]):
-            if best is None or plen(w)<best[0]: best=(plen(w),w)
-    if not best or best[0]>2400: print('bus line still ends at',names[n]); continue
-    w=best[1]; hops=[w]
-    if best[0]>1000 and len(w)>=5:
-        k=min(range(2,len(w)-2),key=lambda k:abs(plen(w[:k+1])-best[0]/2)); hops=[w[:k+1],w[k:]]
-    for h in hops:
-        a_,b_=h[0],h[-1]; kk=(min(a_,b_),max(a_,b_)); bus.add(kk); via[kk]=h if a_<b_ else h[::-1]; bstops.add(a_); bstops.add(b_)
-    print('bus line carried on',[names[h[0]] for h in hops]+[names[w[-1]]],round(best[0]),'m')
+carry(True)
+for _ in range(6): carry(False)
 # and no ride longer than a trolley's: a long hop gets a stop in the middle, still two walks from each end
 for e in sorted(bus):
     w=via[e]
@@ -366,7 +411,7 @@ for e in els:
         ins=[p for p in pts if inbig(p)]
         towns.append({'name':e['tags']['name'],'lines':[flat(simp(run,8)) for m in e['members'] if m['type']=='way' and 'geometry' in m for run in clip([xy(g['lat'],g['lon']) for g in m['geometry']])]})
 out={'box':list(big),'nodes':[[round(P[i][0]),round(P[i][1]),names[i]] for i in range(N)],'place':{str(i):k for k,i in lmn.items()},
- 'foot':foot,'geo':[[round(v) for p in simp(geo[e][1],5)[1:-1] for v in p] if e in geo else [] for e in foot],'bus':sorted(bus),'trolley':sorted(trolley),'via':{k:[via.get(e,list(e)) for e in sorted(net)] for k,net in (('bus',bus),('trolley',trolley))},'creek':sorted(boat),'landings':land,
+ 'foot':foot,'geo':[[round(v) for p in simp(geo[e][1],5) for v in p] if e in geo else [] for e in foot],'bus':sorted(bus),'trolley':sorted(trolley),'via':{k:[via.get(e,list(e)) for e in sorted(net)] for k,net in (('bus',bus),('trolley',trolley))},'creek':sorted(boat),'landings':land,
  'streets':streets,'water':[flat(simp(r,4)) for r in clip(creek)],'rail':[flat(simp(r,6)) for pts in rail for r in clip(pts)],'towns':towns}
 s='// York street geometry: (c) OpenStreetMap contributors, ODbL. Built by a script from an Overpass extract; coordinates are metres east and south of Continental Square.\nconst RoseMap = '+json.dumps(out,separators=(',',':'))+';\nif (typeof module !== "undefined") module.exports = RoseMap;\n'
 open(OUT,'w').write(s); print('map.js',len(s)//1024,'KB','towns',[t['name'] for t in towns])

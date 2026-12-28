@@ -2,6 +2,14 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.12.0 (27 December 2026)
+
+- Eleven more real cross streets are on the board (Fulton, Charles, Franklin, Girard, Courtland, Hoke, Pearl, Harrison and Elm streets, Irving Road, Atlantic Avenue), so the very long walks in the east and west ends are broken up. 243 spots, renumbered.
+- Buses reach every part of town: no spot is more than two walks from a bus stop. A line that touched no other line is joined on, and a line never ends by doubling back along its own road.
+- A spot now sits in the middle of the corners it stands for, and each walk is drawn to the real corner, so lines stay on their road.
+- Penn Park is in its right place. Penn Market is on the map.
+- The computer detectives are tuned for the bigger board.
+
 ## 1.11.1 (27 December 2026)
 
 - A bus ride now always takes you further than a walk: no two bus stops are next door on foot, so every ride passes at least one corner. Bus stops went from 68 to 45.
