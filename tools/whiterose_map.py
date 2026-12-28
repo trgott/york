@@ -277,22 +277,25 @@ bstops={n for e in bus for n in e}|tstops
 def bdeg(n): return sum(1 for e in bus if n in e)
 def other(e,n): return e[1] if e[0]==n else e[0]
 def seg(x,y): k=(min(x,y),max(x,y)); return via[k] if x<y else via[k][::-1]
-keepers=set(tstops)|gates
+# and a ride should feel like a ride: a hop shorter than MINHOP metres is treated the same way, shortest first, where that can be done without making a ride too long
+MINHOP=450
+keepers=set(tstops)|gates; stuck=set()
+plen=lambda path: sum(dist(u,v) for u,v in zip(path,path[1:]))
 while True:
-    short=[e for e in sorted(bus) if len(via[e])==2]
+    short=[e for e in sorted(bus) if len(via[e])==2] or sorted((e for e in bus if e not in stuck and plen(via[e])<MINHOP),key=lambda e:plen(via[e]))
     if not short: break
-    a,b=short[0]
-    plen=lambda path: sum(dist(u,v) for u,v in zip(path,path[1:]))
+    a,b=short[0]; soft=len(via[(a,b)])>2
     # which of the two to run through: never a trolley stop or campus gate, and whichever leaves the shorter rides
     def cost(x):
         p=b if x==a else a
         return max([plen([p]+seg(x,other(e,x))) for e in bus if x in e and other(e,x)!=p] or [0])
     cands=[x for x in (a,b) if x not in keepers]
     x=min(cands,key=cost) if cands else None
-    if x is None or cost(x)>1000:
+    if x is None or cost(x)>(1100 if soft else 1000):
         # running through would make a ride longer than a trolley's: just take this hop off, if both stops still have somewhere to go
         rest=bus-{(a,b)}
         if bdeg(a)>1 and bdeg(b)>1 and len(comps({n for e in rest for n in e},rest))==1: bus.discard((a,b)); print('bus hop taken off',names[a],'-',names[b]); continue
+        if soft: stuck.add((a,b)); continue
         if x is None: x=min((a,b),key=cost)
     p=b if x==a else a
     for e in [e for e in bus if x in e]:
