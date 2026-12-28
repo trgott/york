@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.16.0 (28 December 2026)
+
+- Phones and tablets. Tap a spot to choose it and tap again to go, drag to look around, pinch to zoom. On a narrow screen the boxes pack down to strips that open on a tap, and a new Map button shows the whole board.
+
 ## 1.15.1 (28 December 2026)
 
 - A bus ride is now a real ride. Buses run through six downtown stops, so no hop is shorter than about 450 m, where before fourteen were under 400 m. Two short hops are left (364 m and 408 m) where skipping a stop would have cut a line. 62 bus stops, down from 68; the spot numbers are unchanged.
