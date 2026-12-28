@@ -121,6 +121,43 @@ for e in cgeo:
             v=(cl[j]['x']-cl[i]['x'],cl[j]['y']-cl[i]['y'])
             if all(math.degrees(math.acos(max(-1,min(1,(v[0]*(cl[k]['x']-cl[i]['x'])+v[1]*(cl[k]['y']-cl[i]['y']))/(math.hypot(*v)*math.hypot(cl[k]['x']-cl[i]['x'],cl[k]['y']-cl[i]['y']))))))>40 for k in got): got.append(j); edges.add((min(i,j),max(i,j),'campus walk'))
     print(label,'walk spots',len(new),[(round(p[0]),round(p[1])) for p in new])
+def rings(e):
+    if e['type']=='way':
+        g=[xy(p['lat'],p['lon']) for p in e.get('geometry',[])]
+        return [g] if len(g)>3 and g[0]==g[-1] else []
+    segs=[[xy(p['lat'],p['lon']) for p in m['geometry']] for m in e['members'] if m['type']=='way' and 'geometry' in m and m.get('role')!='inner']
+    out=[]
+    while segs:
+        r=segs.pop(0); grew=True
+        while r[0]!=r[-1] and grew:
+            grew=False
+            for i,q in enumerate(segs):
+                if q[0]==r[-1]: r+=q[1:]
+                elif q[-1]==r[-1]: r+=q[-2::-1]
+                elif q[-1]==r[0]: r=q[:-1]+r
+                elif q[0]==r[0]: r=q[:0:-1]+r
+                else: continue
+                segs.pop(i); grew=True; break
+        if len(r)>3 and r[0]==r[-1]: out.append(r)
+    return out
+# ---------- one walk straight through Memorial Park and one through the fairgrounds: a single spot in the middle, joined to a corner on each side ----------
+for e in json.load(open(DATA('land.json')))['elements']:
+    label={'Memorial Park':'Memorial Park','York Expo Center':'York Fairgrounds'}.get(e.get('tags',{}).get('name'))
+    if not label: continue
+    poly=max(rings(e),key=len)[:-1]; cx=sum(p[0] for p in poly)/len(poly); cy=sum(p[1] for p in poly)/len(poly)
+    near=lambda p:min(math.hypot(p[0]-c['x'],p[1]-c['y']) for c in cl)
+    grid=[(x,y) for x in range(int(min(p[0] for p in poly)),int(max(p[0] for p in poly)),20) for y in range(int(min(p[1] for p in poly)),int(max(p[1] for p in poly)),20) if inside((x,y),poly) and inb((x,y)) and near((x,y))>=170]
+    best=None
+    for p in sorted(grid,key=lambda q:math.hypot(q[0]-cx,q[1]-cy)):
+        # the two ends: the nearest corner, and the nearest one on the far side
+        ds=sorted((math.hypot(p[0]-c['x'],p[1]-c['y']),j) for j,c in enumerate(cl) if 'label' not in c)
+        a_=ds[0][1]; va=(cl[a_]['x']-p[0],cl[a_]['y']-p[1])
+        opp=[(dd,j) for dd,j in ds[1:] if dd<=520 and (va[0]*(cl[j]['x']-p[0])+va[1]*(cl[j]['y']-p[1]))/(math.hypot(*va)*dd)<-0.5]
+        if ds[0][0]<=520 and opp: best=(p,a_,opp[0][1]); break
+    if not best: print(label,'no walk found'); continue
+    p,a_,b_=best; i=len(cl); cl.append({'x':p[0],'y':p[1],'ids':set(),'names':{label},'label':label})
+    for j in (a_,b_): edges.add((j,i,'park walk'))
+    print(label,'walk through at',(round(p[0]),round(p[1])),'between',sorted(cl[a_]['names']),'and',sorted(cl[b_]['names']))
 # ---------- no dead ends: a spot with one way out gets a short lane to its nearest neighbour, or, if nothing is near, comes off the board ----------
 while True:
     pairs=set((a,b) for a,b,_ in edges); nb=collections.defaultdict(set)
@@ -205,7 +242,7 @@ import heapq
 def walk(a,b,avoid=()):
     g=collections.defaultdict(list)
     for x,y,n in edges:
-        if n!='campus walk': g[x].append(y); g[y].append(x)   # trolleys keep to the streets
+        if n not in ('campus walk','park walk'): g[x].append(y); g[y].append(x)   # trolleys keep to the streets
     best={a:0}; pv={a:None}; h=[(0,a)]
     while h:
         dd,u=heapq.heappop(h)
@@ -498,25 +535,6 @@ for e in els:
         ins=[p for p in pts if inbig(p)]
         towns.append({'name':e['tags']['name'],'lines':[flat(simp(run,8)) for m in e['members'] if m['type']=='way' and 'geometry' in m for run in clip([xy(g['lat'],g['lon']) for g in m['geometry']])]})
 # colour under the board: parks, woods, cemeteries, ponds, campuses, the hospital and the fairgrounds as their real shapes, and each borough or township as a filled shape
-def rings(e):
-    if e['type']=='way':
-        g=[xy(p['lat'],p['lon']) for p in e.get('geometry',[])]
-        return [g] if len(g)>3 and g[0]==g[-1] else []
-    segs=[[xy(p['lat'],p['lon']) for p in m['geometry']] for m in e['members'] if m['type']=='way' and 'geometry' in m and m.get('role')!='inner']
-    out=[]
-    while segs:
-        r=segs.pop(0); grew=True
-        while r[0]!=r[-1] and grew:
-            grew=False
-            for i,q in enumerate(segs):
-                if q[0]==r[-1]: r+=q[1:]
-                elif q[-1]==r[-1]: r+=q[-2::-1]
-                elif q[-1]==r[0]: r=q[:-1]+r
-                elif q[0]==r[0]: r=q[:0:-1]+r
-                else: continue
-                segs.pop(i); grew=True; break
-        if len(r)>3 and r[0]==r[-1]: out.append(r)
-    return out
 def cut(poly,b):
     # Sutherland-Hodgman: the part of a closed shape inside box b
     for ax,lim,sg in ((0,b[0],1),(0,b[2],-1),(1,b[1],1),(1,b[3],-1)):
