@@ -31,20 +31,26 @@ for n in junc:
     for i,c in enumerate(cl):
         if math.hypot(c['x']-p[0],c['y']-p[1])<75: c['ids'].add(n); c['names']|=nst[n]; of[n]=i; break
     else: of[n]=len(cl); cl.append({'x':p[0],'y':p[1],'ids':{n},'names':set(nst[n])})
-edges=set()
+edges=set(); geo={}
 for name,g in adj.items():
     for i,c in enumerate(cl):
         if name not in c['names']: continue
         for s in c['ids']:
             if s not in g: continue
-            seen={s:0}; q=[s]
+            seen={s:0}; q=[s]; prev={s:None}
             while q:
                 u=q.pop(0)
                 for v in g[u]:
                     if v in seen: continue
-                    seen[v]=seen[u]+math.hypot(pos[u][0]-pos[v][0],pos[u][1]-pos[v][1])
+                    seen[v]=seen[u]+math.hypot(pos[u][0]-pos[v][0],pos[u][1]-pos[v][1]); prev[v]=u
                     if v in of and of[v]!=i:
-                        if seen[v]<1500: edges.add((min(i,of[v]),max(i,of[v]),name))
+                        if seen[v]<1500:
+                            edges.add((min(i,of[v]),max(i,of[v]),name))
+                            # keep the road's own shape between the two corners, so the board can draw along it
+                            pp=[]; w=v
+                            while w is not None: pp.append(pos[w]); w=prev[w]
+                            k=(min(i,of[v]),max(i,of[v])); pp=pp if of[v]<i else pp[::-1]
+                            if k not in geo or seen[v]<geo[k][0]: geo[k]=(seen[v],pp)
                         continue
                     if v in of or seen[v]<1500: q.append(v)
 print('nodes',len(cl),'edges',len(set((a,b) for a,b,_ in edges)))
@@ -106,6 +112,7 @@ while True:
     if kill:
         keep=[i for i in range(len(cl)) if i not in kill]; new={o:k for k,o in enumerate(keep)}; cl=[cl[i] for i in keep]
         edges={(new[a],new[b],n) for a,b,n in edges if a in new and b in new}
+        geo={(new[a],new[b]):v for (a,b),v in geo.items() if a in new and b in new}
 # ---------- game map ----------
 N=len(cl); P=[(c['x'],c['y']) for c in cl]
 foot=sorted(set((a,b) for a,b,_ in edges))
@@ -134,7 +141,7 @@ def chain(name):
         out.append(path)
     return out
 # ---------- bus and trolley, nested like a board: every trolley stop is a bus stop, every bus stop is a foot spot ----------
-# Trolley: four lines, few stops, far apart. Streetcars really ran on Market and George; the Carlisle Avenue and Queen Street lines are a guess.
+# Trolley: few stops, far apart. Streetcars really ran on Market and George; Carlisle Avenue, Queen Street and the outer stretches are a guess.
 # Bus: lines along the main streets, a stop every few blocks. A line joins each of its stops to the next one along the street.
 TROLLEY_ST=['Market Street','George Street','Carlisle Avenue','Queen Street']
 BUS_ST=TROLLEY_ST+['Carlisle Road','Philadelphia Street','Princess Street','College Avenue','Roosevelt Avenue','Richland Avenue','Sherman Street','Jackson Street','Parkway Boulevard','Albemarle Street','Newberry Street','Pennsylvania Avenue','Rathton Road','Hill Street','Belvidere Avenue','Pine Street']
@@ -145,7 +152,10 @@ def pick(streets,gap,first=()):
     for k,(_,p) in enumerate(ls):
         for n in p: rank.setdefault(n,k)
     # where two lines cross is always a stop (you change there); then the ends of lines; then fill in, the main streets first, from the middle of town outwards
-    out=list(first)+[n for n in on if on[n]>1 and n not in first and not first]
+    out=list(first)
+    if not first:
+        for n in sorted([n for n in on if on[n]>1],key=lambda n:math.hypot(*P[n])):
+            if all(dist(n,o)>=gap for o in out): out.append(n)
     for n in sorted(on,key=lambda n:(-(n in ends),rank[n],math.hypot(*P[n]))):
         if n not in out and all(dist(n,o)>=gap for o in out): out.append(n)
     return set(out),ls
@@ -160,8 +170,30 @@ def link(stops,ls,maxhop=None):
                 if dist(a,b)>maxhop and mid:
                     m=min(mid,key=lambda n:abs(dist(a,n)-dist(n,b))); st.insert(st.index(b),m); break
             else: break
-        for a,b in zip(st,st[1:]): e.add((min(a,b),max(a,b)))
+        for a,b in zip(st,st[1:]):
+            e.add((min(a,b),max(a,b))); seg=p[p.index(a):p.index(b)+1]; via[(min(a,b),max(a,b))]=seg if a<b else seg[::-1]
     return e
+via={}
+import heapq
+def walk(a,b,avoid=()):
+    g=collections.defaultdict(list)
+    for x,y,n in edges:
+        if n!='campus walk': g[x].append(y); g[y].append(x)   # trolleys keep to the streets
+    best={a:0}; pv={a:None}; h=[(0,a)]
+    while h:
+        dd,u=heapq.heappop(h)
+        if u==b: break
+        if dd>best[u]: continue
+        for v in g[u]:
+            if v in avoid and v!=b: continue
+            nd=dd+dist(u,v)
+            if nd<best.get(v,1e18): best[v]=nd; pv[v]=u; heapq.heappush(h,(nd,v))
+    if b not in pv: return None
+    out=[]; w=b
+    while w is not None: out.append(w); w=pv[w]
+    return out[::-1]
+def join(net,a,b,avoid=()):
+    k=(min(a,b),max(a,b)); net.add(k); w=walk(a,b,avoid) or walk(a,b); via[k]=w if a<b else w[::-1]; return sum(dist(x,y) for x,y in zip(w,w[1:]))
 def comps(nodes,edges):
     g=collections.defaultdict(set)
     for a,b in edges: g[a].add(b); g[b].add(a)
@@ -174,6 +206,35 @@ def comps(nodes,edges):
         out.append(c)
     return sorted(out,key=len,reverse=True)
 tstops,tl=pick(TROLLEY_ST,700); trolley=link(tstops,tl)
+# a line that does not meet the others turns the corner to the nearest stop that does (streetcars did turn corners)
+while True:
+    cs=comps(tstops,trolley)
+    if len(cs)<2: break
+    dd,a,b=min((dist(a,b),a,b) for a in cs[0] for c in cs[1:] for b in c); print('trolley turns the corner',names[a],'<->',names[b],round(join(trolley,a,b)),'m by road')
+# the belt lines: some of the ends of the lines are joined round the edge of town, with a stop on the way where the ride would be too long
+busnodes={n for _,p in lines(BUS_ST) for n in p}
+tdeg=collections.Counter(n for e in trolley for n in e); ends=sorted([n for n in tstops if tdeg[n]==1],key=lambda n:math.atan2(P[n][1],P[n][0]))
+# an outer stretch keeps to streets no other trolley line runs on, so lines only ever part company at a stop
+used=lambda: {n for e in trolley for n in via[e]}
+arcs=[]
+for a,b in zip(ends,ends[1:]+ends[:1]):
+    if (min(a,b),max(a,b)) in trolley or a==b: continue
+    w=walk(a,b,used()-{a,b})
+    if w: arcs.append((sum(dist(x,y) for x,y in zip(w,w[1:])),a,b))
+# not a whole ring: as on a board, only some of the outer ends are joined. The longest stretches are left open
+ARCMAX=4000
+print('outer stretches possible',[(names[a],names[b],round(L)) for L,a,b in sorted(arcs)])
+for L,a,b in [x for x in sorted(arcs) if x[0]<=ARCMAX]:
+    av=used()-{a,b}; w=walk(a,b,av)
+    if not w: continue
+    mids=[n for n in w[1:-1] if n in busnodes and all(dist(n,o)>=600 for o in tstops)]
+    if L>2000 and mids:
+        acc=0; half=None
+        for x,y in zip(w,w[1:]):
+            acc+=dist(x,y)
+            if y in mids and (half is None or abs(acc-L/2)<half[0]): half=(abs(acc-L/2),y)
+        m=half[1]; tstops.add(m); print('belt',names[a],'-',names[m],round(join(trolley,a,m,av)),'m -',names[b],round(join(trolley,m,b,av)),'m')
+    else: print('belt',names[a],'-',names[b],round(join(trolley,a,b,av)),'m')
 # a bus stop at the edge of each campus: the corners on a bus street that a campus walk comes out at
 gates=set()
 for a,b,n in edges:
@@ -182,6 +243,32 @@ for a,b,n in edges:
             if 'label' not in cl[g_] and 'label' in cl[o] and any(g_ in p for _,p in lines(BUS_ST)): gates.add(g_)
 print('campus gates with a bus stop',[names[g_] for g_ in gates])
 bstops,bl=pick(BUS_ST,310,first=sorted(tstops|gates)); bus=link(bstops,bl,700); big1=comps({n for e in bus for n in e},bus)[0]; bus={e for e in bus if e[0] in big1}; bstops={n for e in bus for n in e}|tstops
+# no bus line just stops in the middle of town: a last stop is joined by road to the nearest stop on another line, where one is close
+for n in sorted(bstops,key=lambda n:math.hypot(*P[n])):
+    if sum(1 for e in bus if n in e)!=1: continue
+    for dd,m in sorted((dist(n,m),m) for m in bstops if m!=n and (min(n,m),max(n,m)) not in bus):
+        if dd>800: break
+        w=walk(n,m); L=sum(dist(x,y) for x,y in zip(w,w[1:])) if w else 1e9
+        if L<=950: print('bus line carried on',names[n],'->',names[m],round(join(bus,n,m)),'m'); break
+# the ones still left are out at the edge of town: carry each along the road to the nearest other stop, stopping at corners on the way
+for n in sorted(bstops,key=lambda n:math.hypot(*P[n])):
+    if sum(1 for e in bus if n in e)!=1: continue
+    best=None
+    for m in bstops:
+        if m==n or (min(n,m),max(n,m)) in bus: continue
+        w=walk(n,m)
+        if w and not any(x in bstops for x in w[1:-1]):
+            L=sum(dist(x,y) for x,y in zip(w,w[1:]))
+            if best is None or L<best[0]: best=(L,w)
+    if best and best[0]<=2200:
+        w=best[1]; last=0; acc=0; hops=[]
+        for k in range(1,len(w)):
+            acc+=dist(w[k-1],w[k])
+            if k==len(w)-1 or acc+dist(w[k],w[k+1])>750: hops.append(w[last:k+1]); last=k; acc=0
+        for h in hops:
+            a_,b_=h[0],h[-1]; kk=(min(a_,b_),max(a_,b_)); bus.add(kk); via[kk]=h if a_<b_ else h[::-1]; bstops.add(a_); bstops.add(b_)
+        print('bus line carried round',[names[h[0]] for h in hops]+[names[w[-1]]],round(best[0]),'m')
+
 print('trolley stops',len(tstops),'edges',len(trolley),'parts',[len(c) for c in comps(tstops,trolley)])
 print('bus stops',len(bstops),'edges',len(bus),'parts',[len(c) for c in comps(bstops,bus)])
 for n,p in tl: print('  T',n,[names[i] for i in p if i in tstops])
@@ -251,7 +338,7 @@ for e in els:
         ins=[p for p in pts if inbig(p)]
         towns.append({'name':e['tags']['name'],'lines':[flat(simp(run,8)) for m in e['members'] if m['type']=='way' and 'geometry' in m for run in clip([xy(g['lat'],g['lon']) for g in m['geometry']])]})
 out={'box':list(big),'nodes':[[round(P[i][0]),round(P[i][1]),names[i]] for i in range(N)],'place':{str(i):k for k,i in lmn.items()},
- 'foot':foot,'bus':sorted(bus),'trolley':sorted(trolley),'creek':sorted(boat),'landings':land,
+ 'foot':foot,'geo':[[round(v) for p in simp(geo[e][1],5)[1:-1] for v in p] if e in geo else [] for e in foot],'bus':sorted(bus),'trolley':sorted(trolley),'via':{k:[via.get(e,list(e)) for e in sorted(net)] for k,net in (('bus',bus),('trolley',trolley))},'creek':sorted(boat),'landings':land,
  'streets':streets,'water':[flat(simp(r,4)) for r in clip(creek)],'rail':[flat(simp(r,6)) for pts in rail for r in clip(pts)],'towns':towns}
 s='// York street geometry: (c) OpenStreetMap contributors, ODbL. Built by a script from an Overpass extract; coordinates are metres east and south of Continental Square.\nconst RoseMap = '+json.dumps(out,separators=(',',':'))+';\nif (typeof module !== "undefined") module.exports = RoseMap;\n'
 open(OUT,'w').write(s); print('map.js',len(s)//1024,'KB','towns',[t['name'] for t in towns])

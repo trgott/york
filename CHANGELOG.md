@@ -2,6 +2,13 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.11.0 (27 December 2026)
+
+- Every line now follows its real road instead of cutting straight across.
+- Trolley: the too-short hop by Continental Square is gone, and some of the outer ends are joined round the edge of town (west, north-west and east), on streets of their own. Not a full ring.
+- Bus: no line just ends; each last stop carries on by road to a stop on another line.
+- The detectives draw their starting spots from the bus stops, and the computer detectives spread out to cover the spots the White Rose could be on.
+
 ## 1.10.0 (27 December 2026)
 
 - You can walk through York College (five spots) and Penn State York (two), placed on their real footpaths, with bus stops at the campus edges: George and Country Club and Kings Mill and Richland for York College, Albemarle and Rathton and Broad and Rathton for Penn State York.
