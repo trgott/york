@@ -57,8 +57,14 @@ while MERGE:
     if best[0]>=MERGE: break
     _,i,j=best; cl[i]['ids']|=cl[j]['ids']; cl[i]['names']|=cl[j]['names']; cl.pop(j)
 of={n:i for i,c in enumerate(cl) for n in c['ids']}
-# a spot sits in the middle of the corners it stands for, so the roads meet it
-for c in cl: c['x']=sum(pos[n][0] for n in c['ids'])/len(c['ids']); c['y']=sum(pos[n][1] for n in c['ids'])/len(c['ids'])
+# a spot stands on a real corner, never in the gap between the corners it was merged from: the corner of the two streets it is named for if it has one, else the corner where most of its streets meet, and of those the one nearest the middle
+moved=0
+for c in cl:
+    mx=sum(pos[n][0] for n in c['ids'])/len(c['ids']); my=sum(pos[n][1] for n in c['ids'])/len(c['ids'])
+    ns=sorted(c['names'],key=lambda n:(n not in('Market Street','George Street'),n))[:2]
+    n=min(c['ids'],key=lambda n:(-len(set(ns)&nst[n]),-len(nst[n]),math.hypot(pos[n][0]-mx,pos[n][1]-my)))
+    c['x'],c['y']=pos[n]; moved+=math.hypot(pos[n][0]-mx,pos[n][1]-my)>25
+print('spots moved from the middle onto a corner',moved)
 edges=set(); geo={}
 for name,g in adj.items():
     for i,c in enumerate(cl):

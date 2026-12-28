@@ -2,6 +2,12 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.19.2 (28 December 2026)
+
+- Every spot stands on a real corner. A spot made from several corners used to sit in the gap between them, so a walk seemed to stop in the middle of a block; 26 spots moved, College and Pine among them. Each now stands on the corner of the two streets it is named for.
+- A walk or a ride no longer sets off the wrong way from a spot and comes back.
+- Moving the spots shifted where the buses stop: 56 bus stops, 129 rides. Seven spots changed their name or number.
+
 ## 1.19.1 (28 December 2026)
 
 - Fixed: where blue lines met at a corner with no stop, a bus could only carry on one way. From Jackson and Pershing, for one, the bus went up George Street to Boundary but not down it to Country Club. Now every stop has a ride to every stop that can be reached along the blue lines past plain corners, as How to play always said. 46 rides added, 111 in all; the lines on the board are the same.
