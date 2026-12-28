@@ -2,6 +2,12 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.14.0 (27 December 2026)
+
+- A smaller board: 207 spots, down from 246. In the close grid of the west end only every other street is used; West, Madison, Linden, Poplar, Pearl and Salem are left off. Renumbered.
+- The gold flags are always all placed, on a board of any size.
+- The computer detectives are re-tuned for the smaller board.
+
 ## 1.13.0 (27 December 2026)
 
 - The view follows each detective the computer moves, one at a time, so you can see where each goes.
