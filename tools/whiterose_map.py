@@ -42,12 +42,21 @@ for name,g in list(adj.items()):
         c=[(math.hypot(pos[e0][0]-pos[m][0],pos[e0][1]-pos[m][1]),m) for m in g if comp[m]!=comp[e0]]
         if c and min(c)[0]<90: dd,m=min(c); g[e0].add(m); g[m].add(e0); print('street joined across a jog',name,round(dd),'m')
 junc=[n for n,s in nst.items() if len(s)>=2 and inb(pos[n])]
+CLR=75
 cl=[]; of={}
 for n in junc:
     p=pos[n]
     for i,c in enumerate(cl):
-        if math.hypot(c['x']-p[0],c['y']-p[1])<75: c['ids'].add(n); c['names']|=nst[n]; of[n]=i; break
+        if math.hypot(c['x']-p[0],c['y']-p[1])<CLR: c['ids'].add(n); c['names']|=nst[n]; of[n]=i; break
     else: of[n]=len(cl); cl.append({'x':p[0],'y':p[1],'ids':{n},'names':set(nst[n])})
+# corners that end up a few steps apart are one spot: a walk between them would barely go anywhere. Join the closest pair, and again, until none are nearer than MERGE metres
+MERGE=110
+while MERGE:
+    for c in cl: c['x']=sum(pos[n][0] for n in c['ids'])/len(c['ids']); c['y']=sum(pos[n][1] for n in c['ids'])/len(c['ids'])
+    best=min(((math.hypot(a['x']-b['x'],a['y']-b['y']),i,j) for i,a in enumerate(cl) for j,b in enumerate(cl) if i<j),default=(1e9,))
+    if best[0]>=MERGE: break
+    _,i,j=best; cl[i]['ids']|=cl[j]['ids']; cl[i]['names']|=cl[j]['names']; cl.pop(j)
+of={n:i for i,c in enumerate(cl) for n in c['ids']}
 # a spot sits in the middle of the corners it stands for, so the roads meet it
 for c in cl: c['x']=sum(pos[n][0] for n in c['ids'])/len(c['ids']); c['y']=sum(pos[n][1] for n in c['ids'])/len(c['ids'])
 edges=set(); geo={}

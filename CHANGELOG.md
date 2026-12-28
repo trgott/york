@@ -2,6 +2,11 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.17.0 (28 December 2026)
+
+- No more walks that barely go anywhere. Corners within about 110 m of each other are now one spot, so the shortest walk is about 100 m where it was 31 m. 195 spots, down from 207, and 56 bus stops. Renumbered.
+- The computer detectives are re-tuned for the smaller board.
+
 ## 1.16.1 (28 December 2026)
 
 - Bus stops read the way they play. A bus now calls at every stop on its line: before, six rides ran through a stop without stopping, which made neighbouring stops look like a one-stop ride. Four more stops are taken out where two sat next door on the same line. 58 bus stops, down from 62.
