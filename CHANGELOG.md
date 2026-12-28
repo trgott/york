@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.16.1 (28 December 2026)
+
+- Bus stops read the way they play. A bus now calls at every stop on its line: before, six rides ran through a stop without stopping, which made neighbouring stops look like a one-stop ride. Four more stops are taken out where two sat next door on the same line. 58 bus stops, down from 62.
+
 ## 1.16.0 (28 December 2026)
 
 - Phones and tablets. Tap a spot to choose it and tap again to go, drag to look around, pinch to zoom. On a narrow screen the boxes pack down to strips that open on a tap, and a new Map button shows the whole board.

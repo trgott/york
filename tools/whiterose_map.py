@@ -361,6 +361,57 @@ for e in sorted(bus):
         for h in (w[:k+1],w[k:]):
             a_,b_=h[0],h[-1]; kk=(min(a_,b_),max(a_,b_)); bus.add(kk); via[kk]=h if a_<b_ else h[::-1]; bstops.add(a_); bstops.add(b_)
         print('bus stop added at',names[w[k]])
+# last, the board must read the way it plays. No two bus stops are next door on foot, whichever lines they are on: one of the pair stops being a stop and its two rides join into one.
+# And a bus stops at every stop it passes, so no line runs through a stop without calling there.
+FOOT=set(foot)|{(b,a) for a,b in foot}
+def setv(p):
+    k=(min(p[0],p[-1]),max(p[0],p[-1])); p=p if p[0]<p[-1] else p[::-1]
+    if k not in bus or plen(p)<plen(via[k]): bus.add(k); via[k]=p
+def callat():
+    again=True
+    while again:
+        again=False
+        for e in sorted(bus):
+            w=via[e]; k=next((i for i in range(2,len(w)-2) if w[i] in bstops),None)
+            if k is None: continue
+            bus.discard(e); setv(w[:k+1]); setv(w[k:]); again=True; break
+        # a stop passed one walk before the end: the ride ends at that stop instead, if the far end still has two ways on
+        for e in sorted(bus):
+            w=via[e]
+            for k,end in ((1,w[0]),(len(w)-2,w[-1])):
+                if again or len(w)<4 or w[k] not in bstops or bdeg(end)<3: continue
+                rest=bus-{e}
+                if len(comps({n for h in rest for n in h},rest))!=1: continue
+                bus.discard(e); setv(w[k:] if k==1 else w[:k+1]); again=True; print('bus ride cut back to',names[w[k]])
+            if again: break
+fixed=set()
+def turn(h1,h2,x):
+    # how far from straight on two rides are where they meet at x: 0 is straight through
+    u,v=seg(x,other(h1,x))[1],seg(x,other(h2,x))[1]; a1=math.atan2(P[u][1]-P[x][1],P[u][0]-P[x][0]); a2=math.atan2(P[v][1]-P[x][1],P[v][0]-P[x][0])
+    return abs(math.pi-abs((a1-a2+math.pi)%(2*math.pi)-math.pi))
+while True:
+    pairs=sorted((a,b) for a,b in foot if a in bstops and b in bstops and (a,b) not in fixed)
+    if not pairs: break
+    a,b=pairs[0]; done=False
+    for x in sorted((a,b),key=bdeg):
+        hs=[e for e in bus if x in e]
+        if x in keepers or len(hs) not in (2,4): continue
+        # the rides through x join up in pairs, straight on where there are four
+        prs=[(hs[0],hs[1])] if len(hs)==2 else min(([(hs[0],hs[i]),tuple(h for j,h in enumerate(hs) if j not in (0,i))] for i in (1,2,3)),key=lambda pp:sum(turn(h1,h2,x) for h1,h2 in pp))
+        paths=[seg(other(h1,x),x)+seg(x,other(h2,x))[1:] for h1,h2 in prs]
+        if any(p[0]==p[-1] or (p[0],p[-1]) in FOOT or plen(p)>1300 or len(set(p))<len(p) for p in paths): continue
+        if len(hs)==4 and max(turn(h1,h2,x) for h1,h2 in prs)>0.9: continue
+        old={e:via[e] for e in bus}
+        for e in hs: bus.discard(e)
+        for p in paths: setv(p)
+        bstops.discard(x)
+        # the corner must not be left more than two walks from a bus
+        if max(fsteps(i) for i in range(len(P)))>2:
+            bus.clear(); bus.update(old); via.update(old); bstops.add(x); continue
+        print('bus stop taken out at',names[x],'(next door to',names[b if x==a else a]+')'); done=True; break
+    if not done: fixed.add((a,b)); print('bus stops left next door:',names[a],'-',names[b])
+callat()
+bstops={n for e in bus for n in e}|tstops
 print('trolley stops',len(tstops),'edges',len(trolley),'parts',[len(c) for c in comps(tstops,trolley)])
 print('bus stops',len(bstops),'edges',len(bus),'parts',[len(c) for c in comps(bstops,bus)])
 for n,p in tl: print('  T',n,[names[i] for i in p if i in tstops])
