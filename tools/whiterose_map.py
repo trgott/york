@@ -1,6 +1,9 @@
-import json,math,collections,re,sys
-OUT=sys.argv[1] if len(sys.argv)>1 else '/Users/travis/Developer/York-Game/map.js'
-d=json.load(open('york.json')); els=d['elements']
+# Builds map.js from the OpenStreetMap extracts in tools/data (fetched from the Overpass API; (c) OpenStreetMap contributors, ODbL).
+# Run from anywhere: python3 tools/whiterose_map.py [outfile]. Then node tools/test.js and node tools/sim.js.
+import json,math,collections,re,sys,os
+HERE=os.path.dirname(os.path.abspath(__file__)); DATA=lambda f: os.path.join(HERE,'data',f)
+OUT=sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'..','map.js')
+d=json.load(open(DATA('york.json'))); els=d['elements']
 LAT0,LON0=39.9626,-76.7277
 def xy(lat,lon): return ((lon-LON0)*math.cos(math.radians(LAT0))*111320,(LAT0-lat)*110540)
 BOX=(-3100,-2300,2900,2000)
@@ -72,11 +75,10 @@ print('nodes',len(cl),'edges',len(set((a,b) for a,b,_ in edges)))
 deg=collections.Counter()
 for a,b in set((a,b) for a,b,_ in edges): deg[a]+=1; deg[b]+=1
 print('degree hist',sorted(collections.Counter(deg[i] for i in range(len(cl))).items()))
-json.dump({'cl':[{'x':c['x'],'y':c['y'],'names':sorted(c['names'])} for c in cl],'edges':sorted(edges)},open('net.json','w'))
 print('creek segs',len(water),[w[0] for w in water][:20], 'bg',len(bg),'rail',len(rail))
 
 # ---------- campuses: walks through York College and Penn State York, on their real footpaths ----------
-cgeo=json.load(open('campus_geom.json'))['elements']+json.load(open('park_geom.json'))['elements']; cpaths=[[xy(g['lat'],g['lon']) for g in e['geometry']] for e in json.load(open('campus.json'))['elements']+json.load(open('park.json'))['elements'] if e.get('tags',{}).get('highway') in('footway','path','pedestrian')]
+cgeo=json.load(open(DATA('campus_geom.json')))['elements']+json.load(open(DATA('park_geom.json')))['elements']; cpaths=[[xy(g['lat'],g['lon']) for g in e['geometry']] for e in json.load(open(DATA('campus.json')))['elements']+json.load(open(DATA('park.json')))['elements'] if e.get('tags',{}).get('highway') in('footway','path','pedestrian')]
 def hull(pts):
     pts=sorted(set(pts)); cross=lambda o,a,b:(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]); lo=[]; up=[]
     for p in pts:

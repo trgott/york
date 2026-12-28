@@ -2,6 +2,18 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.13.0 (27 December 2026)
+
+- The view follows each detective the computer moves, one at a time, so you can see where each goes.
+- You can leave a chase: Esc, the Menu button, or Start on a controller.
+- The detectives' draw: they start five moves apart where the draw allows, otherwise four or three. Before, a draw that could not manage five let them start side by side (one game in nine with five detectives).
+- Messages and controller zoom keep the same speed on 120 Hz screens.
+- Browser shortcuts with Cmd, Ctrl or Alt are left alone, so page zoom works again.
+- A click on the spot you last chose no longer moves at once on a later turn.
+- How to play describes the haze as the option it now is. Penn Market was listed twice.
+- A picture for shared links.
+- In the repo: the map data and the balance simulator now live in `tools/`, with a test that plays 1,800 games against the rules. The computer detectives are re-tuned from 2,000 games a setting.
+
 ## 1.12.3 (27 December 2026)
 
 - No more white lines that leave a spot and stop. The bigger streets under the board were drawn white for their whole length, so they looked like walks running on past the last spot. Every street is now plain ground, and only the board's own walks are white.
