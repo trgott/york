@@ -29,6 +29,8 @@ Controller: LB/RB how to travel, stick or D-pad where to, A go, Y double move, X
 
 True: the streets, creek, railroad, borough lines and landmarks, drawn from OpenStreetMap (© OpenStreetMap contributors, ODbL), and every fact told when a rose is left. Invented: the chase, the Thorn Detective Agency and everyone in it. York's last streetcar ran in 1939; the trolleys and their route are made up, and the bus routes are a guess.
 
+The rose facts were checked against Pennsylvania historical markers, the York County History Center, the City of York, the National Park Service, the Pennsylvania Game Commission, the colleges' and companies' own histories, and Wikipedia. Where sources differ the fact is worded loosely ("thought to be", "usually dated", "about").
+
 ## Files
 
 `index.html`, `app.js` (screen and controls), `rules.js` (rules and detectives, runs without a browser), `map.js` (generated), `stats.js` (anonymous play counts to TelemetryDeck), `fonts/`, `share.png` (the picture shown with a shared link), `sitemap.xml`.
