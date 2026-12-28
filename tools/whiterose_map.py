@@ -243,32 +243,60 @@ for a,b,n in edges:
             if 'label' not in cl[g_] and 'label' in cl[o] and any(g_ in p for _,p in lines(BUS_ST)): gates.add(g_)
 print('campus gates with a bus stop',[names[g_] for g_ in gates])
 bstops,bl=pick(BUS_ST,310,first=sorted(tstops|gates)); bus=link(bstops,bl,700); big1=comps({n for e in bus for n in e},bus)[0]; bus={e for e in bus if e[0] in big1}; bstops={n for e in bus for n in e}|tstops
-# no bus line just stops in the middle of town: a last stop is joined by road to the nearest stop on another line, where one is close
+# a bus must take you further than a walk would: where two stops are next door on foot, one of them stops being a stop and the bus runs through
+def bdeg(n): return sum(1 for e in bus if n in e)
+def other(e,n): return e[1] if e[0]==n else e[0]
+def seg(x,y): k=(min(x,y),max(x,y)); return via[k] if x<y else via[k][::-1]
+keepers=set(tstops)|gates
+while True:
+    short=[e for e in sorted(bus) if len(via[e])==2]
+    if not short: break
+    a,b=short[0]
+    plen=lambda path: sum(dist(u,v) for u,v in zip(path,path[1:]))
+    # which of the two to run through: never a trolley stop or campus gate, and whichever leaves the shorter rides
+    def cost(x):
+        p=b if x==a else a
+        return max([plen([p]+seg(x,other(e,x))) for e in bus if x in e and other(e,x)!=p] or [0])
+    cands=[x for x in (a,b) if x not in keepers]
+    x=min(cands,key=cost) if cands else None
+    if x is None or cost(x)>1000:
+        # running through would make a ride longer than a trolley's: just take this hop off, if both stops still have somewhere to go
+        rest=bus-{(a,b)}
+        if bdeg(a)>1 and bdeg(b)>1 and len(comps({n for e in rest for n in e},rest))==1: bus.discard((a,b)); print('bus hop taken off',names[a],'-',names[b]); continue
+        if x is None: x=min((a,b),key=cost)
+    p=b if x==a else a
+    for e in [e for e in bus if x in e]:
+        y=other(e,x); bus.discard(e)
+        if y==p: continue
+        k=(min(p,y),max(p,y)); path=[p]+seg(x,y)
+        if k not in bus or len(path)<len(via[k]): bus.add(k); via[k]=path if p<y else path[::-1]
+    print('bus runs through',names[x],'(kept',names[p]+')')
+bstops={n for e in bus for n in e}|tstops
+# no bus line just stops: a last stop carries on by road to another stop, always at least two walks away, with a stop on the way if the ride would be long
+plen=lambda path: sum(dist(u,v) for u,v in zip(path,path[1:]))
 for n in sorted(bstops,key=lambda n:math.hypot(*P[n])):
-    if sum(1 for e in bus if n in e)!=1: continue
-    for dd,m in sorted((dist(n,m),m) for m in bstops if m!=n and (min(n,m),max(n,m)) not in bus):
-        if dd>800: break
-        w=walk(n,m); L=sum(dist(x,y) for x,y in zip(w,w[1:])) if w else 1e9
-        if L<=950: print('bus line carried on',names[n],'->',names[m],round(join(bus,n,m)),'m'); break
-# the ones still left are out at the edge of town: carry each along the road to the nearest other stop, stopping at corners on the way
-for n in sorted(bstops,key=lambda n:math.hypot(*P[n])):
-    if sum(1 for e in bus if n in e)!=1: continue
+    if bdeg(n)!=1: continue
     best=None
     for m in bstops:
         if m==n or (min(n,m),max(n,m)) in bus: continue
         w=walk(n,m)
-        if w and not any(x in bstops for x in w[1:-1]):
-            L=sum(dist(x,y) for x,y in zip(w,w[1:]))
-            if best is None or L<best[0]: best=(L,w)
-    if best and best[0]<=2200:
-        w=best[1]; last=0; acc=0; hops=[]
-        for k in range(1,len(w)):
-            acc+=dist(w[k-1],w[k])
-            if k==len(w)-1 or acc+dist(w[k],w[k+1])>750: hops.append(w[last:k+1]); last=k; acc=0
-        for h in hops:
+        if w and len(w)>=3 and not any(x in bstops for x in w[1:-1]):
+            if best is None or plen(w)<best[0]: best=(plen(w),w)
+    if not best or best[0]>2400: print('bus line still ends at',names[n]); continue
+    w=best[1]; hops=[w]
+    if best[0]>1000 and len(w)>=5:
+        k=min(range(2,len(w)-2),key=lambda k:abs(plen(w[:k+1])-best[0]/2)); hops=[w[:k+1],w[k:]]
+    for h in hops:
+        a_,b_=h[0],h[-1]; kk=(min(a_,b_),max(a_,b_)); bus.add(kk); via[kk]=h if a_<b_ else h[::-1]; bstops.add(a_); bstops.add(b_)
+    print('bus line carried on',[names[h[0]] for h in hops]+[names[w[-1]]],round(best[0]),'m')
+# and no ride longer than a trolley's: a long hop gets a stop in the middle, still two walks from each end
+for e in sorted(bus):
+    w=via[e]
+    if plen(w)>1000 and len(w)>=5:
+        k=min(range(2,len(w)-2),key=lambda k:abs(plen(w[:k+1])-plen(w)/2)); bus.discard(e)
+        for h in (w[:k+1],w[k:]):
             a_,b_=h[0],h[-1]; kk=(min(a_,b_),max(a_,b_)); bus.add(kk); via[kk]=h if a_<b_ else h[::-1]; bstops.add(a_); bstops.add(b_)
-        print('bus line carried round',[names[h[0]] for h in hops]+[names[w[-1]]],round(best[0]),'m')
-
+        print('bus stop added at',names[w[k]])
 print('trolley stops',len(tstops),'edges',len(trolley),'parts',[len(c) for c in comps(tstops,trolley)])
 print('bus stops',len(bstops),'edges',len(bus),'parts',[len(c) for c in comps(bstops,bus)])
 for n,p in tl: print('  T',n,[names[i] for i in p if i in tstops])

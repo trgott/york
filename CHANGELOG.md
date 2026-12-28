@@ -2,6 +2,11 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.11.1 (27 December 2026)
+
+- A bus ride now always takes you further than a walk: no two bus stops are next door on foot, so every ride passes at least one corner. Bus stops went from 68 to 45.
+- No bus ride is left much longer than a trolley ride; the longest ones got a stop in the middle.
+
 ## 1.11.0 (27 December 2026)
 
 - Every line now follows its real road instead of cutting straight across.
