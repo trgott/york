@@ -11,6 +11,8 @@ const Rose = (() => {
   const D = nodes.map((n, s) => { const d = new Array(N).fill(99); d[s] = 0; const q = [s]; for (let h = 0; h < q.length; h++) for (const m of dadj[q[h]]) if (d[m] > d[q[h]] + 1) { d[m] = d[q[h]] + 1; q.push(m); } return d; });
 
   // tickets: each detective starts with tix, the White Rose with mine, and every ticket a detective spends is handed to her. She has one dark ticket for each detective
+  // how sharp detectives weigh a move: the spots she could reach next, how far the team is from them, the distance to this detective's own guess, and standing on a spot she may be on
+  const SHARP = [0.15, 1.5, 0.3, 1];
   const CFG = { turns: 24, drops: 4, seen: [3, 8, 13, 18, 24], tecs: 5, twice: 2, tix: { foot: 10, bus: 8, trolley: 4 }, mine: { foot: 4, bus: 3, trolley: 3 } };
   // the detectives' starting cards: the bus stops, so nobody starts the night stranded at the edge of town
   const DECK = [...new Set(E.bus.flat())];
@@ -52,7 +54,10 @@ const Rose = (() => {
     const guard = g.maybe.length > 6 && left.length ? left[i % left.length] : null, tx = g.tix[i], how = {}; for (const k of ['trolley', 'bus', 'foot']) if (tx[k] > 0) for (const n of adj[k][t]) if (!how[n] || tx[k] >= tx[how[n]]) how[n] = k; const opts = [t, ...Object.keys(how).map(Number)].filter(n => n === t || !g.tecs.includes(n));
     // how well the team covers every spot she could be on if this detective stood at n: the average, over those spots, of the nearest detective's distance. Each one ends up taking a different part of the net
     const others = g.tecs.filter((o, j) => j !== i), W = [0.6, 0.9, 0.6], cover = n => cand.reduce((s, q) => s + Math.min(D[n][q], ...others.map(o => D[o][q])), 0) / cand.length;
-    const score = n => (guard != null ? D[n][guard] * 0.4 : 0) + cover(n) * W[0] + D[n][goal] * W[1] - (g.maybe.includes(n) ? W[2] / Math.sqrt(g.maybe.length) : 0) + (n === t ? 0.4 : 0) + g.rnd() * 1.5;
+    const score = n => (guard != null ? D[n][guard] * 0.4 : 0) + cover(n) * W[0] + D[n][goal] * W[1] - (g.maybe.includes(n) ? W[2] / Math.sqrt(g.maybe.length) : 0) + (n === t ? 0.4 : 0) + g.rnd() * (g.cfg.slack == null ? 1.5 : g.cfg.slack);
+    // sharp detectives think one move on: with this detective at n, where could she be after her next move, how many such spots are there, and how far is the team from them
+    const ALL = [...WAYS], sharp = n => { const team = [...others, n], now = cand.filter(q => !team.includes(q)), nx = [...new Set(now.flatMap(q => ALL.flatMap(k => adj[k][q])))].filter(q => !team.includes(q)); if (!nx.length) return -100; const far = nx.reduce((s, q) => s + Math.min(...team.map(o => D[o][q])), 0) / nx.length; return nx.length * g.cfg.sharp[0] + far * g.cfg.sharp[1] + D[n][goal] * g.cfg.sharp[2] + (cand.includes(n) ? -g.cfg.sharp[3] / cand.length : 0) + (n === t ? 0.3 : 0); };
+    if (g.cfg.sharp) { let b = opts[0], bs = sharp(b); for (const n of opts) { const s = sharp(n); if (s < bs) { b = n; bs = s; } } return b === t ? null : { to: b, way: how[b] }; }
     let best = opts[0]; for (const n of opts) if (g.maybe.includes(n) && g.maybe.length <= 2) { best = n; break; } else if (score(n) < score(best)) best = n;
     return best === t ? null : { to: best, way: how[best] };
   }
@@ -71,6 +76,6 @@ const Rose = (() => {
     const sc = m => { const near = Math.min(...g.tecs.map(t => D[t][m.to])), exits = new Set(WAYS.flatMap(k => adj[k][m.to]).filter(n => g.tecs.every(t => D[t][n] > 1))).size, shown = g.cfg.seen.includes(g.turn + 1); if (near <= 1) return -50 + near * 10; return Math.min(near, 4) * 3 + Math.min(exits, 4) * 0.8 - (m.dark ? (m.way === 'creek' ? 0.3 : near <= 2 && !shown ? 0.8 : 3) : 0) + (left.includes(m.to) && near >= 4 ? 0.5 : 0) + g.rnd(); };
     return { m: ms.sort((a, b) => sc(b) - sc(a))[0], twice: g.twice > 0 && near0 <= 1 && g.turn < g.cfg.turns - 1 };
   }
-  return { M, nodes, E, adj, D, CFG, TECS, WAYS, fresh, moves, play, rose, tecOpts, tecAI, tecGo, finish, roseAI };
+  return { M, nodes, E, adj, D, CFG, SHARP, TECS, WAYS, fresh, moves, play, rose, tecOpts, tecAI, tecGo, finish, roseAI };
 })();
 if (typeof module !== 'undefined') module.exports = Rose;

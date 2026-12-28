@@ -2,6 +2,12 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.19.0 (28 December 2026)
+
+- Four and five detectives are much harder to slip when you play the White Rose. They now think a move ahead: each weighs where she could be after her next move, how many such spots there are and how far the team is from them. Against them the computer White Rose escapes about 24% of the time from four and 12% from five, where it was 43% and 30%.
+- Three detectives play as before, and the menu says which is which.
+- The computer detectives who help you when you play the detectives are unchanged.
+
 ## 1.18.1 (28 December 2026)
 
 - The three sizes of chase are named for the new story: A small bet, The Courier's bet, Double or nothing. "Lancaster joins in" made no sense once Lancaster was behind every chase.

@@ -4,7 +4,7 @@ const R = require('../rules.js'), assert = require('assert');
 let seed = 11; const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
 let games = 0;
 for (const tecs of [3, 4, 5]) for (const drops of [0, 4]) for (let i = 0; i < 300; i++) {
-  const g = R.fresh(rnd, { tecs, drops });
+  const g = R.fresh(rnd, { tecs, drops, sharp: tecs > 3 && drops ? R.SHARP : null });
   // the draw
   assert.strictEqual(g.tecs.length, tecs); assert.strictEqual(new Set(g.tecs).size, tecs, 'two detectives on one spot');
   for (const a of g.tecs) for (const b of g.tecs) if (a !== b) assert(R.D[a][b] >= 3, 'detectives start too close: ' + R.D[a][b]);

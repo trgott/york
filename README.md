@@ -2,7 +2,7 @@
 
 A hidden-movement chase across present-day York, Pennsylvania. For years somebody has left white roses on York's doorsteps and nobody knows who. A Lancaster newspaper, the Red Rose Courier, has bet that it can unmask the White Rose before midnight, and has hired the Thorn Detective Agency to land on her spot. If she lasts 24 moves, York wins the bet. You can play either side; the computer plays the other.
 
-Created by Gottsch Digital LLC. Version 1.18.1. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
+Created by Gottsch Digital LLC. Version 1.19.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
 
 ## Two ways to play
 
@@ -39,6 +39,6 @@ The rose facts were checked against Pennsylvania historical markers, the York Co
 
 - `python3 tools/whiterose_map.py` rebuilds `map.js` from the OpenStreetMap extracts in `tools/data/` (streets, the two campuses, Farquhar Park, and the parks, grounds and water drawn in colour; fetched from the Overpass API, © OpenStreetMap contributors, ODbL).
 - `node tools/test.js` plays 1,800 whole games and fails if a draw or a move ever breaks a rule, or the board has a dead end, an unreachable spot or a bus line that just ends. Run it after any change to the rules or the map.
-- `node tools/sim.js` measures the balance: how often the computer White Rose escapes the computer detectives. It stands at about 60% against three, 43% against four and 30% against five.
+- `node tools/sim.js` measures the balance: how often the computer White Rose escapes the computer detectives. It stands at about 60% against three, 43% against four and 30% against five. When a person plays the White Rose, four and five detectives think a move ahead; against those the computer White Rose escapes only about 24% and 12%.
 
 The earlier builder game, York, is in the git history at tag `v1.4.1`.
