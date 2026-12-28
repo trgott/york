@@ -57,6 +57,10 @@ const App = (() => {
   const free = () => { const r = devicePixelRatio || 1, mv = $('move').getBoundingClientRect(), a = $('hud').getBoundingClientRect(), b = $('tecs').getBoundingClientRect(), top = innerWidth < 1100 ? Math.max(a.bottom, b.bottom) : 0, bot = mv.height ? mv.top : innerHeight; return ((top + bot) / 2 - innerHeight / 2) * r; };
   const me = () => (side === 'rose' ? g.pos : g.tecs[Math.max(0, act)]);
   const shown = () => { if (rev != null) { const h = g.hist[rev], who = h.who === 'start' ? 'rose' : h.who, a = anim.find(q => q.who === who); return a ? a.at : N[h.who === 'rose' || h.who === 'start' ? h.pos : h.to]; } if (watch != null && !g.over) { const a = anim.find(q => q.who === watch); return (focus = a ? a.at : N[g.tecs[watch]]); } if (side === 'rose' || g.over) { const a = anim.find(q => q.who === 'rose'); return a ? a.at : N[g.pos]; } const a = anim.find(q => q.who === act); if (act >= 0) focus = a ? a.at : N[g.tecs[act]]; return focus || N[g.tecs[0]]; };
+  const poly = (pts, col) => { c.beginPath(); for (let i = 0; i < pts.length; i += 2) i ? c.lineTo(X(pts[i]), Y(pts[i + 1])) : c.moveTo(X(pts[i]), Y(pts[i + 1])); c.closePath(); c.fillStyle = col; c.fill(); };
+  const TOWNCOL = { 'York': '#ecdcb4', 'West York': '#e4dcc4', 'North York': '#dfdcc0', 'Spring Garden Township': '#e2dab0', 'Springettsbury Township': '#ead8c0', 'York Township': '#e6dcac', 'West Manchester Township': '#ebe0c4', 'Manchester Township': '#ddd8b8' };
+  const LANDCOL = { campus: '#dcd2e4', hospital: '#f0d4cc', fair: '#f0d8a0', grave: '#c8d6b4', park: '#bedca4', wood: '#a6cc90', water: '#b4dce4' };
+  const TOWNS = M.towns.slice().sort((a, b) => /Township/.test(b.name) - /Township/.test(a.name));
   const line = (pts, w, col, dash) => { c.beginPath(); for (let i = 0; i < pts.length; i += 2) i ? c.lineTo(X(pts[i]), Y(pts[i + 1])) : c.moveTo(X(pts[i]), Y(pts[i + 1])); c.lineWidth = w; c.strokeStyle = col; c.setLineDash(dash || []); c.stroke(); c.setLineDash([]); };
   const dot = (x, y, r, fill, edge = INK, lw = 2) => { c.beginPath(); c.arc(X(x), Y(y), r, 0, 7); c.fillStyle = fill; c.fill(); if (edge) { c.lineWidth = lw; c.strokeStyle = edge; c.stroke(); } };
   const text = (s, x, y, px, col = INK, halo = '#f0e6c8') => { c.font = `${px}px 'York Pixel', monospace`; c.textAlign = 'center'; c.textBaseline = 'middle'; if (halo) { c.lineWidth = Math.max(3, px / 5); c.strokeStyle = halo; c.strokeText(s, x, y); } c.fillStyle = col; c.fillText(s, x, y); };
@@ -66,6 +70,10 @@ const App = (() => {
     const now = performance.now(), dt = Math.min(0.1, (now - t0) / 1000); t0 = now; fdt = dt; $('move').classList.toggle('mini', rev == null && !hov && now - lastUse > 3500); $('hud').classList.toggle('mini', rev == null && !hovHud && now - lastUse > 3500); aim(dt); tween(dt);
     const r = devicePixelRatio || 1, u = Math.max(1, cam.s * 26), close = cam.s * 2100 / Math.min(cv.width, cv.height) > 0.6;
     c.fillStyle = '#e8dcb8'; c.fillRect(0, 0, cv.width, cv.height);
+    // colour under the board, all of it pale so the walks and lines stay the loudest things: each borough and township its own ground, downtown a touch warmer, then parks, woods, ponds, campuses and grounds
+    for (const t of TOWNS) for (const f of t.fill) poly(f, TOWNCOL[t.name] || '#e8dcb8');
+    const gx = X(0), gy = Y(0), gr = c.createRadialGradient(gx, gy, 0, gx, gy, cam.s * 800); gr.addColorStop(0, 'rgba(240,180,110,.3)'); gr.addColorStop(1, 'rgba(240,180,110,0)'); c.fillStyle = gr; c.fillRect(gx - cam.s * 800, gy - cam.s * 800, cam.s * 1600, cam.s * 1600);
+    for (const [k, pts] of M.land) poly(pts, LANDCOL[M.kinds[k]]);
     for (const t of M.towns) for (const l of t.lines) line(l, 2 * r, 'rgba(120,90,60,.35)', [10 * r, 8 * r]);
     for (const w of M.water) { line(w, Math.max(13 * r, cam.s * 70), '#6898a8'); line(w, Math.max(10 * r, cam.s * 56), '#b4dce4'); } line(boatLane, 3 * r, PIE.creek, [9 * r, 6 * r]);
     for (const n of stop.creek) { const i = PIER[n]; line([N[n].x, N[n].y, creekLine[i], creekLine[i + 1]], 3 * r, PIE.creek, [9 * r, 6 * r]); }

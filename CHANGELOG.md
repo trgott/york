@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.15.0 (27 December 2026)
+
+- Colour under the board. Parks, woods, cemeteries and ponds are drawn as their real shapes, with York College, Penn State York, the hospitals and the fairgrounds each in a pale tint of their own. Every borough and township has its own shade of ground, and downtown is a touch warmer. None of it changes the game.
+
 ## 1.14.0 (27 December 2026)
 
 - A smaller board: 207 spots, down from 246. In the close grid of the west end only every other street is used; West, Madison, Linden, Poplar, Pearl and Salem are left off. Renumbered.

@@ -2,7 +2,7 @@
 
 A hidden-movement chase across present-day York, Pennsylvania. Once a year the White Rose City plays tag with itself: one player is the White Rose, and the detectives of the Thorn Detective Agency are trying to land on her spot before midnight. If she lasts 24 moves she wins. You can play either side; the computer plays the other. For one night the old trolleys run again.
 
-Created by Gottsch Digital LLC. Version 1.14.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
+Created by Gottsch Digital LLC. Version 1.15.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
 
 ## Two ways to play
 
@@ -35,7 +35,7 @@ True: the streets, creek, railroad, borough lines and landmarks, drawn from Open
 
 ## Tools
 
-- `python3 tools/whiterose_map.py` rebuilds `map.js` from the OpenStreetMap extracts in `tools/data/` (streets, the two campuses, Farquhar Park; fetched from the Overpass API, © OpenStreetMap contributors, ODbL).
+- `python3 tools/whiterose_map.py` rebuilds `map.js` from the OpenStreetMap extracts in `tools/data/` (streets, the two campuses, Farquhar Park, and the parks, grounds and water drawn in colour; fetched from the Overpass API, © OpenStreetMap contributors, ODbL).
 - `node tools/test.js` plays 1,800 whole games and fails if a draw or a move ever breaks a rule, or the board has a dead end, an unreachable spot or a bus line that just ends. Run it after any change to the rules or the map.
 - `node tools/sim.js` measures the balance: how often the computer White Rose escapes the computer detectives. It stands at about 58% against three, 40% against four and 28% against five.
 

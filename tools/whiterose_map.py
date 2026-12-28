@@ -426,10 +426,71 @@ for e in els:
         pts=[xy(g['lat'],g['lon']) for m in e['members'] if m['type']=='way' and 'geometry' in m for g in m['geometry']]
         ins=[p for p in pts if inbig(p)]
         towns.append({'name':e['tags']['name'],'lines':[flat(simp(run,8)) for m in e['members'] if m['type']=='way' and 'geometry' in m for run in clip([xy(g['lat'],g['lon']) for g in m['geometry']])]})
+# colour under the board: parks, woods, cemeteries, ponds, campuses, the hospital and the fairgrounds as their real shapes, and each borough or township as a filled shape
+def rings(e):
+    if e['type']=='way':
+        g=[xy(p['lat'],p['lon']) for p in e.get('geometry',[])]
+        return [g] if len(g)>3 and g[0]==g[-1] else []
+    segs=[[xy(p['lat'],p['lon']) for p in m['geometry']] for m in e['members'] if m['type']=='way' and 'geometry' in m and m.get('role')!='inner']
+    out=[]
+    while segs:
+        r=segs.pop(0); grew=True
+        while r[0]!=r[-1] and grew:
+            grew=False
+            for i,q in enumerate(segs):
+                if q[0]==r[-1]: r+=q[1:]
+                elif q[-1]==r[-1]: r+=q[-2::-1]
+                elif q[-1]==r[0]: r=q[:-1]+r
+                elif q[0]==r[0]: r=q[:0:-1]+r
+                else: continue
+                segs.pop(i); grew=True; break
+        if len(r)>3 and r[0]==r[-1]: out.append(r)
+    return out
+def cut(poly,b):
+    # Sutherland-Hodgman: the part of a closed shape inside box b
+    for ax,lim,sg in ((0,b[0],1),(0,b[2],-1),(1,b[1],1),(1,b[3],-1)):
+        res=[]; ins=lambda p:(p[ax]-lim)*sg>=0
+        for i in range(len(poly)):
+            p,q=poly[i-1],poly[i]
+            if ins(p)!=ins(q):
+                t=(lim-p[ax])/(q[ax]-p[ax]); res.append((p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])))
+            if ins(q): res.append(q)
+        poly=res
+        if len(poly)<3: return []
+    return poly
+def loop(p,tol):
+    # simplify a closed shape (no repeated end point): split it at the corner farthest from the first, since simp needs two different ends
+    k=max(range(len(p)),key=lambda i:math.hypot(p[i][0]-p[0][0],p[i][1]-p[0][1]))
+    return simp(p[:k+1],tol)[:-1]+simp(p[k:]+p[:1],tol)[:-1]
+area=lambda p:abs(sum(p[i-1][0]*p[i][1]-p[i][0]*p[i-1][1] for i in range(len(p))))/2
+def kind(t):
+    if t.get('name')=='York Expo Center': return 'fair'
+    if t.get('natural')=='water': return 'water'
+    if t.get('natural')=='wood' or t.get('landuse')=='forest': return 'wood'
+    if t.get('landuse')=='cemetery': return 'grave'
+    if t.get('leisure') in ('park','golf_course','garden','nature_reserve','recreation_ground','stadium') or t.get('landuse')=='recreation_ground': return 'park'
+    if t.get('amenity') in ('college','university'): return 'campus'
+    if t.get('amenity')=='hospital': return 'hospital'
+ORDER=['campus','hospital','fair','grave','park','wood','water']
+lands=[]
+for e in json.load(open(DATA('land.json')))['elements']:
+    k=kind(e.get('tags',{}))
+    if not k: continue
+    for r in rings(e):
+        p=cut(r[:-1],big)
+        if len(p)>2 and area(p)>(600 if k=='water' else 2500): lands.append([ORDER.index(k),flat(loop(p,4))])
+lands.sort(key=lambda l:l[0])
+far=(big[0]-2500,big[1]-2500,big[2]+2500,big[3]+2500); fills=[]
+for ti,e in enumerate(x for x in els if x['type']=='relation'):
+    for r in rings(e):
+        p=cut(r[:-1],far)
+        if len(p)>2: fills.append((area(r),ti,flat(loop(p,10))))
+for t in towns: t['fill']=[]
+for a_,ti,f in sorted(fills,reverse=True): towns[ti]['fill'].append(f)
 out={'box':list(big),'nodes':[[round(P[i][0]),round(P[i][1]),names[i]] for i in range(N)],'place':{str(i):k for k,i in lmn.items()},
  'foot':foot,'geo':[[round(v) for p in simp(geo[e][1],5) for v in p] if e in geo else [] for e in foot],'bus':sorted(bus),'trolley':sorted(trolley),'via':{k:[via.get(e,list(e)) for e in sorted(net)] for k,net in (('bus',bus),('trolley',trolley))},'creek':sorted(boat),'landings':land,
- 'streets':streets,'water':[flat(simp(r,4)) for r in clip(creek)],'rail':[flat(simp(r,6)) for pts in rail for r in clip(pts)],'towns':towns}
+ 'streets':streets,'water':[flat(simp(r,4)) for r in clip(creek)],'rail':[flat(simp(r,6)) for pts in rail for r in clip(pts)],'towns':towns,'land':lands,'kinds':ORDER}
 s='// York street geometry: (c) OpenStreetMap contributors, ODbL. Built by a script from an Overpass extract; coordinates are metres east and south of Continental Square.\nconst RoseMap = '+json.dumps(out,separators=(',',':'))+';\nif (typeof module !== "undefined") module.exports = RoseMap;\n'
-open(OUT,'w').write(s); print('map.js',len(s)//1024,'KB','towns',[t['name'] for t in towns])
+open(OUT,'w').write(s); print('map.js',len(s)//1024,'KB','towns',[(t['name'],len(t['fill'])) for t in towns],'land',collections.Counter(ORDER[l[0]] for l in lands))
 print('LANDINGS',[(names[i],round(nearest_on(P[i])[0])) for i in land])
 print('creek pts',len(creek),'span',round(min(p[0] for p in creek)),round(max(p[0] for p in creek)),round(min(p[1] for p in creek)),round(max(p[1] for p in creek)))
