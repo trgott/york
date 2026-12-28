@@ -37,7 +37,9 @@ const App = (() => {
   const route = (pts, off, w, col) => { const n = pts.length / 2; if (pts[0] > pts[pts.length - 2] || (pts[0] === pts[pts.length - 2] && pts[1] > pts[pts.length - 1])) { const r = []; for (let i = pts.length - 2; i >= 0; i -= 2) r.push(pts[i], pts[i + 1]); pts = r; } c.beginPath(); for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = pts[b * 2] - pts[a * 2], dy = pts[b * 2 + 1] - pts[a * 2 + 1], l = Math.hypot(dx, dy) || 1, x = X(pts[i * 2]) - dy / l * off, y = Y(pts[i * 2 + 1]) + dx / l * off; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.lineWidth = w; c.lineJoin = 'round'; c.strokeStyle = col; c.stroke(); };
   let haze = (() => { try { return localStorage.getItem('rose-haze') === 'on'; } catch (e) { return false; } })();
   const hazeBtn = (back, tec) => [`Haze: <b>${haze ? 'on' : 'off'}</b>`, () => { haze = !haze; try { localStorage.setItem('rose-haze', haze ? 'on' : 'off'); } catch (e) { /* no storage */ } back(); }, haze ? (tec ? 'A purple halo marks every spot she could be on' : 'A purple halo marks every spot the detectives think you could be on') : (tec ? 'No hints. Work out where she is from the ledger' : 'No hints about what the detectives have worked out')];
-  let roses = (() => { try { return localStorage.getItem('rose-roses') !== 'off'; } catch (e) { return true; } })(), side = 'rose', ctrl = [], act = -1, focus = null, again = null, usePad = false, zoom = 1, pan = { x: 0, y: 0 }, drag = null, mode = 0, twice = false, ps = false, g = null, level = 1, dark = false, sel = 0, opts = [], wide = false, cam = { x: 0, y: 0, s: 0.2 }, busy = false, anim = [], toastT = 0, sheetBtns = [], sheetSel = 0, facts = 0, lastPad = {}, t0 = performance.now(), watch = null, fdt = 1 / 60, rev = null, fin = null;
+  let roses = (() => { try { return localStorage.getItem('rose-roses') !== 'off'; } catch (e) { return true; } })(), side = 'rose', ctrl = [], act = -1, focus = null, again = null, usePad = false, zoom = 1, pan = { x: 0, y: 0 }, drag = null, mode = 0, twice = false, ps = false, g = null, level = 1, dark = false, sel = 0, opts = [], wide = false, cam = { x: 0, y: 0, s: 0.2 }, busy = false, anim = [], toastT = 0, sheetBtns = [], sheetSel = 0, facts = 0, lastPad = {}, t0 = performance.now(), watch = null, fdt = 1 / 60, rev = null, fin = null, lastUse = -1e9, hov = false;
+  // the travel box opens for a few seconds whenever it is used
+  const wake = (ms = 0) => { lastUse = performance.now() + ms; };
   // every wait in a chase goes through later(), so leaving the chase can call them all off
   const timers = new Set(), later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); fn(); }, ms); timers.add(id); }, stopAll = () => { timers.forEach(clearTimeout); timers.clear(); anim = []; watch = null; busy = false; rev = null; fin = null; };
 
@@ -61,7 +63,7 @@ const App = (() => {
   function rose(x, y, r, ghost) { c.globalAlpha = ghost ? 0.45 : 1; for (let i = 0; i < 5; i++) { const a = i * 1.2566 - 1.57; c.beginPath(); c.arc(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.62, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke(); } c.beginPath(); c.arc(x, y, r * 0.4, 0, 7); c.fillStyle = '#ffd840'; c.fill(); c.stroke(); c.globalAlpha = 1; }
 
   function draw() {
-    const now = performance.now(), dt = Math.min(0.1, (now - t0) / 1000); t0 = now; fdt = dt; aim(dt); tween(dt);
+    const now = performance.now(), dt = Math.min(0.1, (now - t0) / 1000); t0 = now; fdt = dt; $('move').classList.toggle('mini', rev == null && !hov && now - lastUse > 3500); aim(dt); tween(dt);
     const r = devicePixelRatio || 1, u = Math.max(1, cam.s * 26), close = cam.s * 2100 / Math.min(cv.width, cv.height) > 0.6;
     c.fillStyle = '#e8dcb8'; c.fillRect(0, 0, cv.width, cv.height);
     for (const t of M.towns) for (const l of t.lines) line(l, 2 * r, 'rgba(120,90,60,.35)', [10 * r, 8 * r]);
@@ -207,15 +209,15 @@ const App = (() => {
     sheet('The draw', `<p>Everybody draws a starting spot. The detectives show theirs. ${T ? 'Hers' : 'Yours'} stays secret.</p><div id="draw"></div>`, [['Begin the chase', () => { clearInterval(tick); begin(); }]]); show();
   }
   function begin() {
-    $('hud').hidden = false; $('tecs').hidden = false; $('legend').hidden = false; $('lhaze').hidden = !haze; Stats.send('Rose.started', { side, level: String(g.tecs.length), mine: String(ctrl.length) });
+    wake(5000); $('hud').hidden = false; $('tecs').hidden = false; $('legend').hidden = false; $('lhaze').hidden = !haze; Stats.send('Rose.started', { side, level: String(g.tecs.length), mine: String(ctrl.length) });
     if (side === 'tec') { hud(); toast('Six o’clock. The White Rose is somewhere in York. She moves first, and you will only be told how she travelled.', 6); return later(roseTurn, 1500); }
     hud(); toast(`Six o’clock. You are at <b>${g.pos + 1}</b>, ${N[g.pos].name}. The detectives do not know that yet. ${g.drops.length ? 'The four gold flags are where your roses go: move onto a flag’s spot and the rose is left. Each one earns you a dark move, but you are seen there. ' : ''}Choose how to travel, then where to.`, 12);
   }
 
   // ---------- controls ----------
   function turnTo(dx, dy) { if (!opts.length || busy) return; const a = Math.atan2(dy, dx), p = N[me()]; let best = -1, bs = 0.35; opts.forEach((m, i) => { if (i === sel && opts.length > 1) return; const b = Math.atan2(N[m.to].y - p.y, N[m.to].x - p.x), s = Math.cos(a - b); if (s > bs) { bs = s; best = i; } }); if (best >= 0) { sel = best; hud(); } }
-  $('quit').onclick = leave;
-  addEventListener('keydown', e => { const k = e.key; if (e.metaKey || e.ctrlKey || e.altKey) return; keysNow();
+  $('quit').onclick = leave; $('move').onmouseenter = () => { hov = true; }; $('move').onmouseleave = () => { hov = false; wake(-2500); }; $('move').addEventListener('click', () => wake());
+  addEventListener('keydown', e => { const k = e.key; if (e.metaKey || e.ctrlKey || e.altKey) return; keysNow(); wake();
     if (sheetBtns.length) { if (k === 'ArrowDown' || k === 's') pickSheet(sheetSel + 1); else if (k === 'ArrowUp' || k === 'w') pickSheet(sheetSel - 1); else if (k === 'Enter' || k === ' ') sheetBtns[sheetSel].click(); else return; e.preventDefault(); return; }
     if (!g) return; if (rev != null) { if (k === 'ArrowLeft' || k === 'a') step(rev - 1, true); else if (k === 'ArrowRight' || k === 'd' || k === 'Enter' || k === ' ') step(rev + 1); else if (k === 'Escape') reviewDone(); else if (k === 'm' || k === 'M') wide = !wide; else if (k === '=' || k === '+') zoomBy(1.25); else if (k === '-' || k === '_') zoomBy(0.8); else return; return e.preventDefault(); }
     if (k === 'Escape') { leave(); return e.preventDefault(); } const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] }[k];
@@ -232,7 +234,8 @@ const App = (() => {
     if (sheetBtns.length) { if (hit('down')) pickSheet(sheetSel + 1); if (hit('up')) pickSheet(sheetSel - 1); if (hit('a')) sheetBtns[sheetSel].click(); }
     else if (g && rev != null) { if (hit('left')) step(rev - 1, true); if (hit('right') || hit('a')) step(rev + 1); if (hit('start')) reviewDone(); if (hit('x')) wide = !wide; }
     else if (g) { if (hit('up') || hit('down') || hit('left') || hit('right')) turnTo((now.right ? 1 : 0) - (now.left ? 1 : 0), (now.down ? 1 : 0) - (now.up ? 1 : 0)); if (hit('a')) go(); if (hit('y')) toggleTwice(); if (hit('x')) { wide = !wide; home(); hud(); } if (hit('rs')) home(); if (hit('start')) leave(); const f = fdt * 60; if (tr(7) > 0.1) zoomBy(Math.pow(1 + 0.03 * tr(7), f)); if (tr(6) > 0.1) zoomBy(Math.pow(1 - 0.03 * tr(6), f)); if (dz(ax[2]) || dz(ax[3])) panBy(dz(ax[2]) * 14 * f * (devicePixelRatio || 1), dz(ax[3]) * 14 * f * (devicePixelRatio || 1)); if (hit('r')) setMode(mode + 1); if (hit('l')) setMode(mode - 1); }
-    if (!usePad && (Object.keys(now).some(k => k !== 'any' && now[k]) || tr(6) > 0.1 || tr(7) > 0.1 || dz(ax[2]) || dz(ax[3]))) { usePad = true; if (g && !g.over && !sheetBtns.length) hud(); }
+    const used = Object.keys(now).some(k => k !== 'any' && now[k]); if (used) wake();
+    if (!usePad && (used || tr(6) > 0.1 || tr(7) > 0.1 || dz(ax[2]) || dz(ax[3]))) { usePad = true; if (g && !g.over && !sheetBtns.length) hud(); }
     lastPad = now; }
   title(); Stats.send('Rose.opened'); requestAnimationFrame(loop);
   return { draw, pad, setMode, toggleTwice, get mode() { return MODES[mode]; }, get g() { return g; }, get act() { return act; }, get busy() { return busy; }, start, go, toggleDark, get opts() { return opts; }, get cam() { return cam; }, begin, pick: i => { sel = i; hud(); }, set wide(v) { wide = v; } };

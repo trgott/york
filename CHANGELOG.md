@@ -5,6 +5,7 @@ The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the build
 ## 1.14.0 (27 December 2026)
 
 - A smaller board: 207 spots, down from 246. In the close grid of the west end only every other street is used; West, Madison, Linden, Poplar, Pearl and Salem are left off. Renumbered.
+- The travel box at the bottom shrinks to a one-line strip when you are not using it, and opens when you point at it or press a key or a controller button.
 - The gold flags are always all placed, on a board of any size.
 - The computer detectives are re-tuned for the smaller board.
 

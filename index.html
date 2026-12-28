@@ -35,6 +35,8 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #legend { position: fixed; left: 14px; bottom: 14px; padding: 6px 10px; font-size: 16px; line-height: 19px; max-width: 250px; } #legend p { margin: 0; } #legend i { display: inline-block; width: 12px; height: 12px; border: 2px solid #1c1420; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
 @media (max-width: 1100px) { #legend { display: none; } }
 #move p { margin: 0; }
+/* the travel box shrinks to one line when it is not in use, and opens when you point at it or press something */
+#move.mini { width: auto; max-width: min(700px, 96vw); padding: 3px 14px; cursor: pointer; } #move.mini #where, #move.mini #btns, #move.mini #keys { display: none; } #move.mini #msg { margin: -3px -14px 3px !important; } #move.mini #pick::after { content: '  ▲'; color: #6a8ad0; }
 #quit { float: right; font: inherit; font-size: 16px; color: #fff; background: #2a3050; border: 2px solid #fff; padding: 0 8px; margin: 0 0 4px 8px; cursor: pointer; }
 #move small, #hud small { color: #6a8ad0; font-size: 16px; }
 #move button, #sheet button { font: inherit; color: inherit; background: #fbf5e4; border: 3px solid #1c1420; padding: 4px 12px; margin: 6px 4px 0; cursor: pointer; }
