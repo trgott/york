@@ -161,10 +161,10 @@ for e in json.load(open(DATA('land.json')))['elements']:
 # and one across Penn Park, corner to corner: from the spot on its south-west side to Beaver Street and College Avenue
 pk=[min(range(len(cl)),key=lambda j:math.hypot(cl[j]['x']-x,cl[j]['y']-y)) for x,y in ((-83,769),(10,544))]
 edges.add((min(pk),max(pk),'park walk')); print('Penn Park walk',sorted(cl[pk[0]]['names']),'-',sorted(cl[pk[1]]['names']),round(math.hypot(cl[pk[0]]['x']-cl[pk[1]]['x'],cl[pk[0]]['y']-cl[pk[1]]['y'])),'m')
-# Kings Mill Road south-west of Penn Street comes off as a walk: it ran past Grantley and Jackson without meeting it, and read as one long walk from Penn Street to Richland Avenue
+# the walk along Kings Mill Road from Penn Street to Grantley and Jackson comes off: with the walk on to Richland Avenue it read as one long line running past the spot
 near=lambda x,y:min(range(len(cl)),key=lambda j:math.hypot(cl[j]['x']-x,cl[j]['y']-y))
-GJ,KP,KR=near(-707,1522),near(-476,1120),near(-1211,1894)
-for e in [e for e in edges if set(e[:2]) in ({GJ,KP},{GJ,KR})]: edges.discard(e); print('walk taken off',sorted(cl[e[0]]['names']),'-',sorted(cl[e[1]]['names']))
+GJ,KP=near(-707,1522),near(-476,1120)
+for e in [e for e in edges if set(e[:2])=={GJ,KP}]: edges.discard(e); print('walk taken off',sorted(cl[e[0]]['names']),'-',sorted(cl[e[1]]['names']))
 # ---------- no dead ends: a spot with one way out gets a short lane to its nearest neighbour, or, if nothing is near, comes off the board ----------
 while True:
     pairs=set((a,b) for a,b,_ in edges); nb=collections.defaultdict(set)

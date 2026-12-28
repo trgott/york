@@ -7,8 +7,8 @@ The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the build
 - No more walks that barely go anywhere. Corners within about 130 m of each other are now one spot, so the shortest walk is about 130 m where it was 31 m. Renumbered.
 - A bus or trolley line no longer drives out to a spot it only passes and turns round; it cuts straight across the corner. Seven rides were drawn that way.
 - Two bus rides that share a road are drawn as one line, not two side by side.
-- A walk through the fairgrounds and one through Memorial Park: a single spot in each, joined to a corner on either side. And a walk across Penn Park, from the Penn Park spot to Beaver and College. 185 spots in all, down from 207, and 53 bus stops.
-- A bus from Grantley and Jackson through York College to College and Penn, so that stop is no longer the end of a line. The walk along Kings Mill Road from Penn Street to Richland Avenue is gone: it ran past Grantley and Jackson without meeting it.
+- A walk through the fairgrounds and one through Memorial Park: a single spot in each, joined to a corner on either side. And a walk across Penn Park, from the Penn Park spot to Beaver and College. 185 spots in all, down from 207, and 52 bus stops.
+- A bus from Grantley and Jackson through York College to College and Penn, so that stop is no longer the end of a line. The walk along Kings Mill Road between Kings Mill and Penn and Grantley and Jackson is gone.
 - The computer detectives are re-tuned for the smaller board.
 
 ## 1.16.1 (28 December 2026)
