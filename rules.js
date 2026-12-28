@@ -20,10 +20,11 @@ const Rose = (() => {
   const TECS = ['Detective Thorn', 'Detective Briar', 'Detective Bramble', 'Detective Burr', 'Detective Nettle'];
 
   function fresh(rnd = Math.random, cfg = {}) {
-    const c = { ...CFG, ...cfg }, pick = a => a[Math.floor(rnd() * a.length)], all = nodes.map(q => q.i), tecs = [];
-    // everybody draws a starting spot: the detectives well apart from each other, the White Rose well away from them all
-    for (let tries = 0; tecs.length < c.tecs; tries++) { const t = pick(DECK); if (!tecs.includes(t) && tecs.every(o => D[o][t] >= Math.max(1, 5 - Math.floor(tries / 400)))) tecs.push(t); }   // five moves apart if the draw allows, else four, else three
-    const startPool = all.filter(s => tecs.every(t => D[t][s] >= 4)), start = pick(startPool), drops = [];
+    const c = { ...CFG, ...cfg }, pick = a => a[Math.floor(rnd() * a.length)], all = nodes.map(q => q.i); let tecs, startPool;
+    // everybody draws a starting spot: the detectives well apart from each other, the White Rose well away from them all. If the detectives' draw leaves her fewer than 20 spots to start on (now and then it left none), they draw again
+    do { tecs = []; for (let tries = 0; tecs.length < c.tecs; tries++) { const t = pick(DECK); if (!tecs.includes(t) && tecs.every(o => D[o][t] >= Math.max(1, 5 - Math.floor(tries / 400)))) tecs.push(t); }   // five moves apart if the draw allows, else four, else three
+      startPool = all.filter(s => tecs.every(t => D[t][s] >= 4)); } while (startPool.length < 20);
+    const start = pick(startPool), drops = [];
     for (let tries = 0; drops.length < c.drops && tries < 4000; tries++) { const d = pick(tries < 400 && drops.length < Math.min(2, DROPS.length) ? DROPS : all); if (d !== start && !tecs.includes(d) && !drops.includes(d) && drops.every(o => D[o][d] >= Math.max(2, 5 - Math.floor(tries / 800))) && D[start][d] >= 4) drops.push(d); }
     return { twice: c.twice, tix: tecs.map(() => ({ ...c.tix })), my: { ...c.mine }, cfg: c, turn: 0, pos: start, tecs, drops, done: [], dark: c.dark == null ? c.tecs : c.dark, log: [], last: null, lastTurn: 0, maybe: startPool, over: null, rnd, hist: [{ who: 'start', turn: 0, pos: start, tecs: tecs.slice() }] };
   }
@@ -54,11 +55,12 @@ const Rose = (() => {
     const guard = g.maybe.length > 6 && left.length ? left[i % left.length] : null, tx = g.tix[i], how = {}; for (const k of ['trolley', 'bus', 'foot']) if (tx[k] > 0) for (const n of adj[k][t]) if (!how[n] || tx[k] >= tx[how[n]]) how[n] = k; const opts = [t, ...Object.keys(how).map(Number)].filter(n => n === t || !g.tecs.includes(n));
     // how well the team covers every spot she could be on if this detective stood at n: the average, over those spots, of the nearest detective's distance. Each one ends up taking a different part of the net
     const others = g.tecs.filter((o, j) => j !== i), W = [0.6, 0.9, 0.6], cover = n => cand.reduce((s, q) => s + Math.min(D[n][q], ...others.map(o => D[o][q])), 0) / cand.length;
-    const score = n => (guard != null ? D[n][guard] * 0.4 : 0) + cover(n) * W[0] + D[n][goal] * W[1] - (g.maybe.includes(n) ? W[2] / Math.sqrt(g.maybe.length) : 0) + (n === t ? 0.4 : 0) + g.rnd() * (g.cfg.slack == null ? 1.5 : g.cfg.slack);
+    const score = n => (guard != null ? D[n][guard] * 0.4 : 0) + cover(n) * W[0] + D[n][goal] * W[1] - (g.maybe.includes(n) ? W[2] / Math.sqrt(g.maybe.length) : 0) + (n === t ? 0.4 : 0) + g.rnd() * 1.5;
     // sharp detectives think one move on: with this detective at n, where could she be after her next move, how many such spots are there, and how far is the team from them
     const ALL = [...WAYS], sharp = n => { const team = [...others, n], now = cand.filter(q => !team.includes(q)), nx = [...new Set(now.flatMap(q => ALL.flatMap(k => adj[k][q])))].filter(q => !team.includes(q)); if (!nx.length) return -100; const far = nx.reduce((s, q) => s + Math.min(...team.map(o => D[o][q])), 0) / nx.length; return nx.length * g.cfg.sharp[0] + far * g.cfg.sharp[1] + D[n][goal] * g.cfg.sharp[2] + (cand.includes(n) ? -g.cfg.sharp[3] / cand.length : 0) + (n === t ? 0.3 : 0); };
     if (g.cfg.sharp) { let b = opts[0], bs = sharp(b); for (const n of opts) { const s = sharp(n); if (s < bs) { b = n; bs = s; } } return b === t ? null : { to: b, way: how[b] }; }
-    let best = opts[0]; for (const n of opts) if (g.maybe.includes(n) && g.maybe.length <= 2) { best = n; break; } else if (score(n) < score(best)) best = n;
+    // each move is scored once, luck and all, and the lowest score goes
+    let best = opts[0], bs = score(best); for (const n of opts) { if (g.maybe.includes(n) && g.maybe.length <= 2) { best = n; break; } const s = n === opts[0] ? bs : score(n); if (s < bs) { best = n; bs = s; } }
     return best === t ? null : { to: best, way: how[best] };
   }
   // detective i makes move m (null: stays). Her pass goes to the White Rose
@@ -74,7 +76,8 @@ const Rose = (() => {
   function roseAI(g) {
     const ms = moves(g); if (!ms.length) return null; const left = g.drops.filter(d => !g.done.includes(d)), near0 = Math.min(...g.tecs.map(t => D[t][g.pos]));
     const sc = m => { const near = Math.min(...g.tecs.map(t => D[t][m.to])), exits = new Set(WAYS.flatMap(k => adj[k][m.to]).filter(n => g.tecs.every(t => D[t][n] > 1))).size, shown = g.cfg.seen.includes(g.turn + 1); if (near <= 1) return -50 + near * 10; return Math.min(near, 4) * 3 + Math.min(exits, 4) * 0.8 - (m.dark ? (m.way === 'creek' ? 0.3 : near <= 2 && !shown ? 0.8 : 3) : 0) + (left.includes(m.to) && near >= 4 ? 0.5 : 0) + g.rnd(); };
-    return { m: ms.sort((a, b) => sc(b) - sc(a))[0], twice: g.twice > 0 && near0 <= 1 && g.turn < g.cfg.turns - 1 };
+    let best = ms[0], bs = -1e9; for (const m of ms) { const s = sc(m); if (s > bs) { best = m; bs = s; } }   // each move scored once, luck and all
+    return { m: best, twice: g.twice > 0 && near0 <= 1 && g.turn < g.cfg.turns - 1 };
   }
   return { M, nodes, E, adj, D, CFG, SHARP, TECS, WAYS, fresh, moves, play, rose, tecOpts, tecAI, tecGo, finish, roseAI };
 })();

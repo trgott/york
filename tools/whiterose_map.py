@@ -165,11 +165,14 @@ for e in json.load(open(DATA('land.json')))['elements']:
     for j in (a_,b_): edges.add((j,i,'park walk'))
     print(label,'walk through at',(round(p[0]),round(p[1])),'between',sorted(cl[a_]['names']),'and',sorted(cl[b_]['names']))
 # and one across Penn Park, corner to corner: from the spot on its south-west side to Beaver Street and College Avenue
-pk=[min(range(len(cl)),key=lambda j:math.hypot(cl[j]['x']-x,cl[j]['y']-y)) for x,y in ((-83,769),(10,544))]
+# every fix placed by hand names the streets of the corner it means: if fresh street data ever puts another corner nearest, the build stops here and does not quietly move the fix
+def near(x,y,*want):
+    j=min(range(len(cl)),key=lambda j:math.hypot(cl[j]['x']-x,cl[j]['y']-y)); assert set(want)<=cl[j]['names'],(want,sorted(cl[j]['names'])); return j
+pk=[near(-83,769,'Kings Mill Road','Pershing Avenue'),near(10,544,'Beaver Street','College Avenue')]
 edges.add((min(pk),max(pk),'park walk')); print('Penn Park walk',sorted(cl[pk[0]]['names']),'-',sorted(cl[pk[1]]['names']),round(math.hypot(cl[pk[0]]['x']-cl[pk[1]]['x'],cl[pk[0]]['y']-cl[pk[1]]['y'])),'m')
 # the walk along Kings Mill Road from Penn Street to Grantley and Jackson comes off: with the walk on to Richland Avenue it read as one long line running past the spot
-near=lambda x,y:min(range(len(cl)),key=lambda j:math.hypot(cl[j]['x']-x,cl[j]['y']-y))
-GJ,KP=near(-707,1522),near(-476,1120)
+GJ,KP=near(-707,1522,'Grantley Road','Jackson Street'),near(-476,1120,'Kings Mill Road','Penn Street')
+assert any(set(e[:2])=={GJ,KP} for e in edges),'the Kings Mill Road walk is not there to take off'
 for e in [e for e in edges if set(e[:2])=={GJ,KP}]: edges.discard(e); print('walk taken off',sorted(cl[e[0]]['names']),'-',sorted(cl[e[1]]['names']))
 # ---------- no dead ends: a spot with one way out gets a short lane to its nearest neighbour, or, if nothing is near, comes off the board ----------
 while True:
@@ -360,7 +363,8 @@ while True:
     for e in [e for e in bus if x in e]:
         y=other(e,x); bus.discard(e)
         if y==p: continue
-        k=(min(p,y),max(p,y)); path=[p]+seg(x,y)
+        k=(min(p,y),max(p,y)); path=seg(p,x)+seg(x,y)[1:]   # every corner on the way from p to x, not a jump straight to x: the line is drawn corner by corner
+        if len(set(path))<len(path): path=[p]+seg(x,y)
         if k not in bus or len(path)<len(via[k]): bus.add(k); via[k]=path if p<y else path[::-1]
     print('bus runs through',names[x],'(kept',names[p]+')')
 bstops={n for e in bus for n in e}|tstops
@@ -409,7 +413,6 @@ def carry(strict):
             a_,b_=h[0],h[-1]; kk=(min(a_,b_),max(a_,b_)); bus.add(kk); via[kk]=h if a_<b_ else h[::-1]; bstops.add(a_); bstops.add(b_)
         print('bus line carried on',[names[h[0]] for h in hops]+[names[w[-1]]],round(best[0]),'m')
 # no bus line just stops: a last stop carries on by road to another stop, always at least two walks away, with a stop on the way if the ride would be long
-plen=lambda path: sum(dist(u,v) for u,v in zip(path,path[1:]))
 carry(True)
 for _ in range(6): carry(False)
 # and no ride longer than a trolley's: a long hop gets a stop in the middle, still two walks from each end
@@ -478,19 +481,21 @@ while True:
     if not dead: break
     bus.discard(dead[0]); print('dead-end bus ride taken off',names[dead[0][0]],'-',names[dead[0][1]])
 # a bus out of Grantley and Jackson the other way, through York College to Penn Street and on to College Avenue, so the stop is not the end of a line
-at=lambda x,y:min(range(len(P)),key=lambda j:math.hypot(P[j][0]-x,P[j][1]-y))
-for w in ([at(-707,1522),at(-471,1385),at(-476,1120),at(-613,793)],[at(-92,1508),at(171,1779),at(616,1765)]):   # and one from Newberry and Springettsbury to the trolley at George and Country Club, for the same reason
+def at(x,y,want):
+    j=min(range(len(P)),key=lambda j:math.hypot(P[j][0]-x,P[j][1]-y)); assert names[j]==want,(want,names[j]); return j
+for w in ([at(-707,1522,'Grantley and Jackson'),at(-471,1385,'York College'),at(-476,1120,'Kings Mill and Penn'),at(-613,793,'College and Penn')],[at(-92,1508,'Newberry and Springettsbury'),at(171,1779,'York College'),at(616,1765,'George and Country Club')]):   # and one from Newberry and Springettsbury to the trolley at George and Country Club, for the same reason
     assert all((a_,b_) in FOOT for a_,b_ in zip(w,w[1:])) and not any(n in bstops for n in w[1:-1]) and w[0] in bstops and w[-1] in bstops,[names[n] for n in w]
     kk=(min(w[0],w[-1]),max(w[0],w[-1])); bus.add(kk); via[kk]=w if w[0]<w[-1] else w[::-1]; print('bus ride added',[names[n] for n in w])
 # the west end has one stop for bus and trolley, at Adams and Carlisle: the trolley loops out Market Street and back by Carlisle Avenue and Belvidere, and a bus runs from there down Adams Street and in along Carlisle Avenue. Before, the bus lines just ended at Carlisle Road and at Market and Adams
-AC,CC,MA=at(-2927,81),at(-2461,242),at(-2850,1006)
+AC,CC,MA=at(-2927,81,'Adams and Carlisle'),at(-2461,242,'Carlisle Avenue and Carlisle Road'),at(-2850,1006,'Market and Adams')
 def ride(net,w):
     assert all((a_,b_) in FOOT for a_,b_ in zip(w,w[1:])),[names[n] for n in w]
     kk=(min(w[0],w[-1]),max(w[0],w[-1])); net.add(kk); via[kk]=w if w[0]<w[-1] else w[::-1]
 for e in [e for e in trolley if CC in e or MA in e]: trolley.discard(e)
 for e in [e for e in bus if CC in e]: bus.discard(e)
-ride(trolley,[AC,at(-2863,845),MA,at(-2682,992),at(-2022,826),at(-1891,774),at(-1530,628)]); ride(trolley,[AC,CC,at(-2214,-79),at(-1913,132),at(-1633,-271)])
-ride(bus,[AC,at(-2863,845),MA]); ride(bus,[AC,CC,at(-2104,403),at(-1913,132)])
+AP,BP=at(-2863,845,'Adams and Philadelphia'),at(-1913,132,'Belvidere and Pennsylvania')
+ride(trolley,[AC,AP,MA,at(-2682,992,'Market and Highland'),at(-2022,826,'Market and Dewey'),at(-1891,774,'Market and Richland'),at(-1530,628,'Market and Belvidere')]); ride(trolley,[AC,CC,at(-2214,-79,'Belvidere and Texas'),BP,at(-1633,-271,'Hartley and Pennsylvania')])
+ride(bus,[AC,AP,MA]); ride(bus,[AC,CC,at(-2104,403,'Carlisle and Pennsylvania'),BP])
 tstops={n for e in trolley for n in e}
 bstops={n for e in bus for n in e}|tstops
 # the rule on the board is "along the blue lines to the next blue spot", so it has to be true at every corner where lines meet without a stop: from each stop, a ride to every stop that can be reached along the blue lines past plain corners only. Stops one walk apart stay a walk

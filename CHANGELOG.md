@@ -2,6 +2,18 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.19.4 (28 December 2026)
+
+- Fixed: about one five-detective chase in 33,000 could not start, because the detectives' draw left the White Rose no spot four moves from them all. Now the detectives draw again whenever she would have fewer than 20 spots to start on, which also ends the starts where they as good as knew where she was.
+- The lines of the moves on offer run under the spots, not across them, so a plain spot never looks like a bus stop. A ride's highlight lies on its own blue or red line, never beside it as a second line.
+- The faded rose at the spot where she was last seen is drawn over the spot again.
+- Fixed: 14 bus rides were drawn with a straight cut through the blocks where the line skipped a corner. Every ride now goes corner by corner along its roads. That showed 23 more pairs of stops joined by a blue line with no stop between, and each is now a ride: 134 rides, the same 52 stops.
+- The computer players score each move once. They used to roll fresh luck every time two moves were compared, so a move could beat another and then lose to it.
+- The test now checks the lines: no bus ride passes a stop, no stop is the end of a line, every ride keeps to the roads, and every pair of stops joined along the blue lines is a ride.
+- The map builder names the corner each hand-placed fix belongs to and stops if a rebuild would move it.
+- The board is drawn at half rate while nothing is moving. A new share picture.
+- Balance after all this: the computer White Rose escapes about 42% against three detectives, 26% against four and 14% against five; about 17% and 8% against the sharp four and five.
+
 ## 1.19.3 (28 December 2026)
 
 - Fixed: the lines of the moves on offer ran across the spot numbers and hid them. The numbers are drawn again on top.

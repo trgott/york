@@ -75,7 +75,7 @@ const App = (() => {
   const route = (pts, off, w, col) => { const n = pts.length / 2; c.beginPath(); for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1), dx = pts[b * 2] - pts[a * 2], dy = pts[b * 2 + 1] - pts[a * 2 + 1], l = Math.hypot(dx, dy) || 1, o = dx * 1.4 + dy * 0.55 >= 0 ? off : -off, x = X(pts[i * 2]) - dy / l * o, y = Y(pts[i * 2 + 1]) + dx / l * o; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.lineWidth = w; c.lineJoin = 'round'; c.lineCap = 'round'; c.strokeStyle = col; c.stroke(); c.lineCap = 'butt'; };
   let haze = (() => { try { return localStorage.getItem('rose-haze') === 'on'; } catch (e) { return false; } })();
   const hazeBtn = (back, tec) => [`Haze: <b>${haze ? 'on' : 'off'}</b>`, () => { haze = !haze; try { localStorage.setItem('rose-haze', haze ? 'on' : 'off'); } catch (e) { /* no storage */ } back(); }, haze ? (tec ? 'A purple halo marks every spot she could be on' : 'A purple halo marks every spot the detectives think you could be on') : (tec ? 'No hints. Work out where she is from the ledger' : 'No hints about what the detectives have worked out')];
-  let roses = (() => { try { return localStorage.getItem('rose-roses') !== 'off'; } catch (e) { return true; } })(), side = 'rose', ctrl = [], act = -1, focus = null, again = null, usePad = false, zoom = 1, pan = { x: 0, y: 0 }, drag = null, mode = 0, twice = false, ps = false, g = null, level = 1, dark = false, sel = 0, opts = [], wide = false, cam = { x: 0, y: 0, s: 0.2 }, busy = false, anim = [], toastT = 0, sheetBtns = [], sheetSel = 0, facts = Math.floor(Math.random() * 22), lastPad = {}, t0 = performance.now(), watch = null, fdt = 1 / 60, rev = null, fin = null, lastUse = -1e9, hov = false, hovHud = false, tecHelp = false, touch = false, hudUse = -1e9, tecsOpen = false;
+  let roses = (() => { try { return localStorage.getItem('rose-roses') !== 'off'; } catch (e) { return true; } })(), side = 'rose', ctrl = [], act = -1, focus = null, again = null, usePad = false, zoom = 1, pan = { x: 0, y: 0 }, drag = null, mode = 0, twice = false, ps = false, g = null, dark = false, sel = 0, opts = [], wide = false, cam = { x: 0, y: 0, s: 0.2 }, busy = false, anim = [], toastT = 0, sheetBtns = [], sheetSel = 0, facts = Math.floor(Math.random() * 22), lastPad = {}, t0 = performance.now(), watch = null, fdt = 1 / 60, rev = null, fin = null, lastUse = -1e9, hov = false, hovHud = false, tecHelp = false, touch = false, hudUse = -1e9, tecsOpen = false;
   // phones and tablets: a small screen or a finger. Boxes open on a tap instead of a hover, and the top-left box only when it is tapped itself
   const small = () => touch || innerWidth < 760, setTouch = () => { if (!touch) { touch = true; document.documentElement.classList.add('touch'); } };
   try { if (matchMedia('(pointer: coarse)').matches) setTouch(); } catch (e) {}
@@ -109,7 +109,7 @@ const App = (() => {
 
   function draw() {
     const now = performance.now(), dt = Math.min(0.1, (now - t0) / 1000); t0 = now; fdt = dt; $('move').classList.toggle('mini', rev == null && !hov && now - lastUse > 3500); $('hud').classList.toggle('mini', small() ? now - hudUse > 6000 : rev == null && !hovHud && now - lastUse > 3500); $('tecs').classList.toggle('mini', innerWidth < 760 && !tecsOpen); aim(dt); tween(dt);
-    const r = devicePixelRatio || 1, u = Math.max(1, cam.s * 26), close = cam.s * 2100 / Math.min(cv.width, cv.height) > 0.6;
+    const r = devicePixelRatio || 1, close = cam.s * 2100 / Math.min(cv.width, cv.height) > 0.6;
     c.fillStyle = '#e8dcb8'; c.fillRect(0, 0, cv.width, cv.height);
     // colour under the board, all of it pale so the walks and lines stay the loudest things: each borough and township its own ground, downtown a touch warmer, then parks, woods, ponds, campuses and grounds
     for (const t of TOWNS) for (const f of t.fill) poly(f, TOWNCOL[t.name] || '#e8dcb8');
@@ -134,20 +134,22 @@ const App = (() => {
     if (haze && g.maybe.length > 1) for (const n of g.maybe) dot(N[n].x, N[n].y, 25 * r, 'rgba(138,122,176,.5)', 'rgba(90,70,140,.8)', 1.5 * r);
     // every spot: a number in the middle, and round it a pie with one slice for each way you can leave it
     const R0 = 8 * r, R1 = 14 * r;
-    // a spot's number on its cream disc. Drawn with the spot, and again over the lines of the moves on offer, which would otherwise run across it
-    const num = n => { dot(n.x, n.y, R0, '#fbf5e4', INK, r); c.font = `bold ${(n.i > 98 ? 8.5 : 10) * r}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = INK; c.fillText(String(n.i + 1), X(n.x), Y(n.y) + 0.5 * r); };
-    for (const n of N) { const x = X(n.x), y = Y(n.y); if (x < -30 || y < -30 || x > cv.width + 30 || y > cv.height + 30) continue; const ks = ['foot', 'bus', 'trolley', 'creek'].filter(k => k === 'foot' || stop[k].has(n.i)), w = Math.PI * 2 / ks.length;
+    // one spot, pie and number. Drawn once, and again over the lines of the moves on offer: a blue line lying across a plain spot would make it look like a bus stop, and would hide its number
+    const seenAt = n => { const x = X(n.x), y = Y(n.y); return x > -30 && y > -30 && x < cv.width + 30 && y < cv.height + 30; };
+    const spot = n => { const x = X(n.x), y = Y(n.y), ks = ['foot', 'bus', 'trolley', 'creek'].filter(k => k === 'foot' || stop[k].has(n.i)), w = Math.PI * 2 / ks.length;
       ks.forEach((k, j) => { c.beginPath(); c.moveTo(x, y); c.arc(x, y, R1, -Math.PI / 2 + j * w, -Math.PI / 2 + (j + 1) * w + 0.01); c.closePath(); c.fillStyle = PIE[k]; c.fill(); if (ks.length > 1) { c.lineWidth = r; c.strokeStyle = INK; c.stroke(); } });
-      c.beginPath(); c.arc(x, y, R1, 0, 7); c.lineWidth = 1.5 * r; c.strokeStyle = INK; c.stroke(); num(n);
+      c.beginPath(); c.arc(x, y, R1, 0, 7); c.lineWidth = 1.5 * r; c.strokeStyle = INK; c.stroke(); dot(n.x, n.y, R0, '#fbf5e4', INK, r); c.font = `bold ${(n.i > 98 ? 8.5 : 10) * r}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = INK; c.fillText(String(n.i + 1), x, y + 0.5 * r); };
+    for (const n of N) { if (!seenAt(n)) continue; const x = X(n.x), y = Y(n.y); spot(n);
       if (n.place && close) { const o = OFF[n.name] || [0, -26]; labels.unshift([n.name.replace(/^the /, ''), x + o[0] * r, y + o[1] * r, 15 * r, '#6a3020']); } }
     // names go on last, over the spots, and a name that would sit on another is left off until you zoom in
     const put = []; for (const [t, x, y, px, col] of labels) { const w = t.length * px * 0.3 + 4 * r, h = px * 0.7; if (put.some(q => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] + h)) continue; put.push([x, y, w, h]); text(t, x, y, px, col); }
     g.drops.forEach(d => { const n = N[d], done = g.done.includes(d), x = X(n.x), y = Y(n.y), k = 7 * r, yy = y - 32 * r; c.fillStyle = done ? '#8a8a7a' : '#ffd840'; c.strokeStyle = INK; c.lineWidth = 2 * r; c.fillRect(x - k, yy - k, k * 2, k * 2); c.strokeRect(x - k, yy - k, k * 2, k * 2); c.beginPath(); c.moveTo(x, yy + k); c.lineTo(x, y - 15 * r); c.stroke(); text(done ? '✓' : '✿', x, yy + 1, 13 * r, INK, null); if (close) text(done ? 'rose left' : 'leave a rose here', x, yy - 15 * r, 12 * r, '#7a5a00'); });
     if (rev != null) for (let k = 1; k <= rev; k++) { const h = g.hist[k]; if (h.who === 'rose') { const p = h.way === 'creek' ? boatPath(h.from, h.to) : pathOf(h.way, h.from, h.to); line(p, 9 * r, 'rgba(28,20,32,.55)'); line(p, 5 * r, '#ffd840'); } }
+    // the moves on offer. A ride's highlight lies exactly on its own blue or red line, never beside it: two blue lines on one road would read as two bus lines
+    if (!busy && !g.over) opts.map((m, i) => [m, i]).sort((p, q) => (p[1] === sel) - (q[1] === sel)).forEach(([m, i]) => { const b = N[m.to], col = WAY[m.way][1], on = i === sel, path = m.way === 'creek' ? boatPath(me(), m.to) : pathOf(m.way, me(), m.to), off = { bus: 4.5, trolley: -4.5 }[m.way] || 0; if (m.way === 'creek') { line(path, (on ? 9 : 5) * r, INK); line(path, (on ? 6 : 2.5) * r, col); } else { route(path, off * r, (on ? 9 : 5.5) * r, INK); route(path, off * r, (on ? 6 : 3.5) * r, col); } c.beginPath(); c.arc(X(b.x), Y(b.y), (on ? 22 + Math.sin(now / 160) * 2 : 18) * r, 0, 7); c.lineWidth = (on ? 5 : 3) * r; c.strokeStyle = INK; c.stroke(); c.lineWidth = (on ? 3 : 1.5) * r; c.strokeStyle = col; c.stroke(); });
+    if (!busy && !g.over && opts.length) for (const n of N) if (seenAt(n)) spot(n);
+    // where she was last seen, over the spot so it is never hidden
     if (rev == null && g.last != null && (g.last !== g.pos || (side === 'tec' && !g.over))) { const n = N[g.last]; rose(X(n.x), Y(n.y), 9 * r, true); text(`seen, move ${g.lastTurn}`, X(n.x), Y(n.y) + 20 * r, 14 * r, '#5a4a80'); }
-    // the moves on offer
-    if (!busy && !g.over) opts.forEach((m, i) => { const a = N[me()], b = N[m.to], col = WAY[m.way][1], on = i === sel, path = m.way === 'creek' ? boatPath(me(), m.to) : pathOf(m.way, me(), m.to); line(path, (on ? 9 : 5) * r, INK); line(path, (on ? 6 : 2.5) * r, col); c.beginPath(); c.arc(X(b.x), Y(b.y), (on ? 22 + Math.sin(now / 160) * 2 : 18) * r, 0, 7); c.lineWidth = (on ? 5 : 3) * r; c.strokeStyle = INK; c.stroke(); c.lineWidth = (on ? 3 : 1.5) * r; c.strokeStyle = col; c.stroke(); });
-    if (!busy && !g.over && opts.length) for (const n of N) { const x = X(n.x), y = Y(n.y); if (x > -30 && y > -30 && x < cv.width + 30 && y < cv.height + 30) num(n); }
     // the detectives: each her own colour, a pin standing over her spot with a pulsing ring, and an arrow at the edge of the screen when she is off it
     const mvTop = $('move').hidden ? cv.height : $('move').getBoundingClientRect().top * r, pad0 = 34 * r;
     g.tecs.forEach((t, i) => { const a = anim.find(q => q.who === i), p = a ? a.at : N[t], x = X(p.x), y = Y(p.y), col = TCOL[i % TCOL.length], k = 14 * r, away = Rose.D[t][g.pos];
@@ -162,7 +164,9 @@ const App = (() => {
         rose(x, y - 4 * r, (12 + Math.sin(now / 290) * 1.5) * r); } }
   }
   function tween(dt) { for (const a of anim) { a.t += dt / a.dur; const k = Math.min(1, a.t), e = k * k * (3 - 2 * k); a.at = { x: a.from.x + (a.to.x - a.from.x) * e, y: a.from.y + (a.to.y - a.from.y) * e }; } anim = anim.filter(a => a.t < 1); }
-  const loop = () => { draw(); if (toastT > 0 && (toastT -= fdt) <= 0) $('msg').hidden = true; pad(); requestAnimationFrame(loop); };
+  // nothing sliding and the view at rest: every other frame is enough, which halves the work on a phone that is only waiting for a move
+  let frame = 0, rest = { x: 0, y: 0, s: 0 };
+  const loop = () => { const still = !anim.length && !drag && cam.x === rest.x && cam.y === rest.y && cam.s === rest.s; rest = { x: cam.x, y: cam.y, s: cam.s }; if (!(still && ++frame % 2)) { draw(); if (toastT > 0 && (toastT -= fdt) <= 0) $('msg').hidden = true; } pad(); requestAnimationFrame(loop); };
 
   // ---------- telling ----------
   const toast = (s, t = 5) => { $('msg').innerHTML = s; $('msg').hidden = false; toastT = t * 1.6; };
@@ -201,7 +205,7 @@ const App = (() => {
     for (const e of ev) {
       if (e.type === 'tec') { const at = wait; later(() => { watch = e.i; }, at); later(() => { anim.push({ who: e.i, from: N[e.from], to: N[e.to], at: N[e.from], t: 0, dur: 0.45 }); g.tecs[e.i] = e.to; }, at + 380); wait += 1050; }
       if (e.type === 'seen') toast(`<b>Spotted.</b> Somebody has rung the Courier’s tip line: the White Rose is at ${e.at + 1}, ${N[e.at].name}. Every detective in York knows it.`, 6);
-      if (e.type === 'drop') { const near = LAND.filter(l => FACTS[l.name]).map(l => [Math.hypot(l.x - N[e.at].x, l.y - N[e.at].y), l]).sort((a, b) => a[0] - b[0])[0], f = FACTS[N[e.at].name] || (near && near[0] < 260 ? 'Close by: ' + FACTS[near[1].name] : SPARE[facts++ % SPARE.length]); toast(`<b>A white rose left</b> at ${N[e.at].name}. <b>You earn a dark move.</b> Somebody posts a photo, so the detectives know you were here.<br>${f}`, 11); }
+      if (e.type === 'drop') { const near = LAND.filter(l => FACTS[l.name]).map(l => [Math.hypot(l.x - N[e.at].x, l.y - N[e.at].y), l]).sort((a, b) => a[0] - b[0])[0], f = FACTS[N[e.at].name] || (near && near[0] < 260 ? 'Close by: ' + FACTS[near[1].name] : SPARE[facts++ % SPARE.length]); toast(`<b>A white rose left</b> at ${N[e.at].name}. <b>You earn a dark move.</b> A rose on a doorstep gets noticed, so the detectives know you were here.<br>${f}`, 11); }
     }
     if (held && !ev.some(e => e.type === 'seen' || e.type === 'drop')) toast('The detectives have not moved. Take your second move.', 5);
     later(() => { watch = null; g.tecs = real; busy = false; if (MODES[mode] === 'dark') mode = 0; sel = 0; hud(); if (g.over) end(); }, held ? 480 : wait + 100);
