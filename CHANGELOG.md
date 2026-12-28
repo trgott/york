@@ -2,6 +2,11 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.12.2 (27 December 2026)
+
+- Pershing Avenue no longer stops at King Street: it runs on through Market Street to Philadelphia Street. The map data marks old rail track in that street, and the builder had taken it for a railway.
+- You can walk through Farquhar Park, which is now in its right place between Penn and Newberry streets. 246 spots, renumbered.
+
 ## 1.12.1 (27 December 2026)
 
 - The haze shows again: a purple halo round every spot the White Rose could be on. It had been drawn smaller than the spot, so the spot hid it.

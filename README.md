@@ -2,7 +2,7 @@
 
 A hidden-movement chase across present-day York, Pennsylvania. Once a year the White Rose City plays tag with itself: you are the White Rose, and the detectives of the Thorn team, all played by the computer, are trying to land on your spot before midnight. Last 24 moves and you win. For one night the old trolleys run again.
 
-Created by Gottsch Digital LLC. Version 1.12.1. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
+Created by Gottsch Digital LLC. Version 1.12.2. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
 
 ## Two ways to play
 
@@ -11,8 +11,8 @@ Created by Gottsch Digital LLC. Version 1.12.1. © 2026 Gottsch Digital LLC. All
 
 ## Rules
 
-- 243 numbered spots on York's real street map. Every chase starts with a shuffle: you and each detective draw a random starting spot.
-- The three ways about nest, as on a board: all 243 spots can be walked, 63 are also bus stops, and 13 of those are also trolley stops, on lines along Market, George and Carlisle Avenue with a few stretches round the edge of town. Every line is drawn along its real road, and no bus line stops dead: each carries on to another stop. A bus ride always takes you at least two walks along, and a trolley ride further still.
+- 246 numbered spots on York's real street map. Every chase starts with a shuffle: you and each detective draw a random starting spot.
+- The three ways about nest, as on a board: all 246 spots can be walked, 62 are also bus stops, and 13 of those are also trolley stops, on lines along Market, George and Carlisle Avenue with a few stretches round the edge of town. Every line is drawn along its real road, and no bus line stops dead: each carries on to another stop. A bus ride always takes you at least two walks along, and a trolley ride further still.
 - Three ways about, each costing a pass: **foot** (white) to the next spot, **bus** (blue) along the main streets, **trolley** (red) between a few stops far apart. Each spot is a pie with a slice for every way out of it.
 - Each detective starts with 10 foot, 8 bus and 4 trolley passes. You start with 4, 3 and 3, and are handed every pass a detective spends.
 - The detectives learn how you travelled each move, and the festival app pings exactly where you are on moves 3, 8, 13, 18 and 24.

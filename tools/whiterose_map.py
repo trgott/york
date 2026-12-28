@@ -18,7 +18,7 @@ for e in els:
     if 'waterway' in t:
         if t.get('name') in('Codorus Creek',) or t.get('waterway')=='river': water.append((t.get('name',''),e['nodes'],pts))
         continue
-    if 'railway' in t: rail.append(pts); continue
+    if 'railway' in t and 'highway' not in t: rail.append(pts); continue   # a street with old track in it is still a street
     if t['highway'] in('motorway','trunk'): continue
     name=norm(t['name']); bg.append((t['highway'],name,pts))
     if name in NET:
@@ -63,7 +63,7 @@ json.dump({'cl':[{'x':c['x'],'y':c['y'],'names':sorted(c['names'])} for c in cl]
 print('creek segs',len(water),[w[0] for w in water][:20], 'bg',len(bg),'rail',len(rail))
 
 # ---------- campuses: walks through York College and Penn State York, on their real footpaths ----------
-cgeo=json.load(open('campus_geom.json'))['elements']; cpaths=[[xy(g['lat'],g['lon']) for g in e['geometry']] for e in json.load(open('campus.json'))['elements'] if e.get('tags',{}).get('highway') in('footway','path','pedestrian')]
+cgeo=json.load(open('campus_geom.json'))['elements']+json.load(open('park_geom.json'))['elements']; cpaths=[[xy(g['lat'],g['lon']) for g in e['geometry']] for e in json.load(open('campus.json'))['elements']+json.load(open('park.json'))['elements'] if e.get('tags',{}).get('highway') in('footway','path','pedestrian')]
 def hull(pts):
     pts=sorted(set(pts)); cross=lambda o,a,b:(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]); lo=[]; up=[]
     for p in pts:
@@ -79,7 +79,7 @@ def inside(p,poly):
         if (y1>p[1])!=(y2>p[1]) and p[0]<(x2-x1)*(p[1]-y1)/(y2-y1)+x1: c=not c
     return c
 for e in cgeo:
-    label={'York College of Pennsylvania':'York College','Penn State York':'Penn State York'}[e['tags']['name']]
+    label={'York College of Pennsylvania':'York College','Penn State York':'Penn State York','Farquhar Park':'Farquhar Park'}[e['tags']['name']]
     poly=[xy(g['lat'],g['lon']) for g in e['geometry']] if e['type']=='way' else hull([xy(g['lat'],g['lon']) for m in e['members'] if m.get('role')=='outer' for g in m.get('geometry',[])])
     cand=[p for w in cpaths for p in w if inside(p,poly) and inb(p)]; cx=sum(p[0] for p in poly)/len(poly); cy=sum(p[1] for p in poly)/len(poly); new=[]
     far=lambda p:min([math.hypot(p[0]-c['x'],p[1]-c['y']) for c in cl]+[math.hypot(p[0]-q[0],p[1]-q[1]) for q in new])
@@ -125,7 +125,7 @@ def nm(c):
     if 'label' in c: return c['label']
     ns=sorted(c['names'],key=lambda n:(n not in('Market Street','George Street'),n)); return f"{short(ns[0])} and {short(ns[1])}" if short(ns[0])!=short(ns[1]) else f"{ns[0]} and {ns[1]}"
 names=[nm(c) for c in cl]
-LM={'Continental Square':(39.9626,-76.7277),'Central Market':(39.9634,-76.7296),'the Yorktowne Hotel':(39.9622,-76.7262),'the Strand Theatre':(39.9640,-76.7277),'the railroad station':(39.9668,-76.7262),'the Fairgrounds gate':(39.9560,-76.7500),'Penn Park':(39.9564,-76.7274),'Farquhar Park':(39.9712,-76.7370)}
+LM={'Continental Square':(39.9626,-76.7277),'Central Market':(39.9634,-76.7296),'the Yorktowne Hotel':(39.9622,-76.7262),'the Strand Theatre':(39.9640,-76.7277),'the railroad station':(39.9668,-76.7262),'the Fairgrounds gate':(39.9560,-76.7500),'Penn Park':(39.9564,-76.7274)}
 lmn={}
 for k,(la,lo) in LM.items():
     p=xy(la,lo); i=min(range(N),key=lambda i:math.hypot(P[i][0]-p[0],P[i][1]-p[1])); d=math.hypot(P[i][0]-p[0],P[i][1]-p[1]); print(k,'->',names[i],round(d),'m')
