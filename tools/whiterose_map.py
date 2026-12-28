@@ -487,6 +487,27 @@ ride(trolley,[AC,at(-2863,845),MA,at(-2682,992),at(-2022,826),at(-1891,774),at(-
 ride(bus,[AC,at(-2863,845),MA]); ride(bus,[AC,CC,at(-2104,403),at(-1913,132)])
 tstops={n for e in trolley for n in e}
 bstops={n for e in bus for n in e}|tstops
+# the rule on the board is "along the blue lines to the next blue spot", so it has to be true at every corner where lines meet without a stop: from each stop, a ride to every stop that can be reached along the blue lines past plain corners only. Stops one walk apart stay a walk
+blue=collections.defaultdict(set)
+for e in bus:
+    for x,y in zip(via[e],via[e][1:]): blue[x].add(y); blue[y].add(x)
+added=0
+for s0 in sorted(bstops):
+    prev={s0:None}; q=[s0]
+    while q:
+        x=q.pop(0)
+        for y in sorted(blue[x]):
+            if y in prev: continue
+            prev[y]=x
+            if y in bstops:
+                k=(min(s0,y),max(s0,y))
+                if k in bus or (s0,y) in FOOT: continue
+                if k in trolley: print('no bus ride added beside the trolley',names[s0],'-',names[y]); continue
+                p=[y]
+                while prev[p[-1]] is not None: p.append(prev[p[-1]])
+                p=p[::-1]; bus.add(k); via[k]=p if s0<y else p[::-1]; added+=1
+            else: q.append(y)
+print('bus rides added so every meeting of lines can be turned at',added)
 print('bus parts after the last pass',[len(c) for c in comps({n for e in bus for n in e},bus)],'furthest corner from a bus',max(fsteps(i) for i in range(len(P))),'walks')
 print('trolley stops',len(tstops),'edges',len(trolley),'parts',[len(c) for c in comps(tstops,trolley)])
 print('bus stops',len(bstops),'edges',len(bus),'parts',[len(c) for c in comps(bstops,bus)])

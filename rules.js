@@ -12,7 +12,7 @@ const Rose = (() => {
 
   // tickets: each detective starts with tix, the White Rose with mine, and every ticket a detective spends is handed to her. She has one dark ticket for each detective
   // how sharp detectives weigh a move: the spots she could reach next, how far the team is from them, the distance to this detective's own guess, and standing on a spot she may be on
-  const SHARP = [0.15, 1.5, 0.3, 1];
+  const SHARP = [0.05, 1, 0.9, 1];
   const CFG = { turns: 24, drops: 4, seen: [3, 8, 13, 18, 24], tecs: 5, twice: 2, tix: { foot: 10, bus: 8, trolley: 4 }, mine: { foot: 4, bus: 3, trolley: 3 } };
   // the detectives' starting cards: the bus stops, so nobody starts the night stranded at the edge of town
   const DECK = [...new Set(E.bus.flat())];

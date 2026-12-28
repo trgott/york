@@ -2,6 +2,11 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.19.1 (28 December 2026)
+
+- Fixed: where blue lines met at a corner with no stop, a bus could only carry on one way. From Jackson and Pershing, for one, the bus went up George Street to Boundary but not down it to Country Club. Now every stop has a ride to every stop that can be reached along the blue lines past plain corners, as How to play always said. 46 rides added, 111 in all; the lines on the board are the same.
+- With buses this much handier the detectives catch her more often, so the sharp detectives were eased to match: the computer White Rose escapes about 48% against three, 32% against four and 19% against five, and about 21% and 11% against the sharp four and five.
+
 ## 1.19.0 (28 December 2026)
 
 - Four and five detectives are much harder to slip when you play the White Rose. They now think a move ahead: each weighs where she could be after her next move, how many such spots there are and how far the team is from them. Against them the computer White Rose escapes about 24% of the time from four and 12% from five, where it was 43% and 30%.
