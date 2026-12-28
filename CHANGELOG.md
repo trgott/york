@@ -5,6 +5,8 @@ The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the build
 ## 1.17.0 (28 December 2026)
 
 - No more walks that barely go anywhere. Corners within about 130 m of each other are now one spot, so the shortest walk is about 130 m where it was 31 m. Renumbered.
+- A bus or trolley line no longer drives out to a spot it only passes and turns round; it cuts straight across the corner. Seven rides were drawn that way.
+- Two bus rides that share a road are drawn as one line, not two side by side.
 - A walk through the fairgrounds and one through Memorial Park: a single spot in each, joined to a corner on either side. 185 spots in all, down from 207, and 52 bus stops.
 - The computer detectives are re-tuned for the smaller board.
 
