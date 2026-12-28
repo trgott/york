@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.18.1 (28 December 2026)
+
+- The three sizes of chase are named for the new story: A small bet, The Courier's bet, Double or nothing. "Lancaster joins in" made no sense once Lancaster was behind every chase.
+
 ## 1.18.0 (28 December 2026)
 
 - A new story. For years somebody has left white roses on York's doorsteps and nobody knows who. A Lancaster newspaper has bet it can unmask her before midnight and has hired the Thorn Detective Agency; the town is on her side. The festival game and its phone app are gone from the text.
