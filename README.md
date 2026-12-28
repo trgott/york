@@ -1,8 +1,8 @@
 # The White Rose Chase
 
-A hidden-movement chase across present-day York, Pennsylvania. Once a year the White Rose City plays tag with itself: one player is the White Rose, and the detectives of the Thorn Detective Agency are trying to land on her spot before midnight. If she lasts 24 moves she wins. You can play either side; the computer plays the other. For one night the old trolleys run again.
+A hidden-movement chase across present-day York, Pennsylvania. For years somebody has left white roses on York's doorsteps and nobody knows who. A Lancaster newspaper, the Red Rose Courier, has bet that it can unmask the White Rose before midnight, and has hired the Thorn Detective Agency to land on her spot. If she lasts 24 moves, York wins the bet. You can play either side; the computer plays the other.
 
-Created by Gottsch Digital LLC. Version 1.17.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
+Created by Gottsch Digital LLC. Version 1.18.0. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
 
 ## Two ways to play
 
@@ -15,7 +15,7 @@ Created by Gottsch Digital LLC. Version 1.17.0. © 2026 Gottsch Digital LLC. All
 - The three ways about nest, as on a board: all 185 spots can be walked, 52 are also bus stops, and 12 of those are also trolley stops, on lines along Market, George and Carlisle Avenue with a few stretches round the edge of town. Every line is drawn along its real road, and no bus line stops dead: each carries on to another stop. A bus ride always takes you at least two walks along, and a trolley ride further still.
 - Three ways about, each costing a pass: **foot** (white) to the next spot, **bus** (blue) along the main streets, **trolley** (red) between a few stops far apart. Each spot is a pie with a slice for every way out of it.
 - Each detective starts with 10 foot, 8 bus and 4 trolley passes. You start with 4, 3 and 3, and are handed every pass a detective spends.
-- The detectives learn how you travelled each move, and the festival app pings exactly where you are on moves 3, 8, 13, 18 and 24.
+- The detectives learn how you travelled each move, and on moves 3, 8, 13, 18 and 24 somebody spots you and rings the newspaper's tip line, so they learn exactly where you are.
 - **Dark moves**, one for each detective, hide how you travelled and are the only way onto the kayak on the Codorus Creek, between five landings, where no detective can follow.
 - **Double moves**, two a night: two moves before the detectives get one.
 - When a chase ends you can look back over it move by move, with the White Rose's whole route shown.
@@ -27,7 +27,7 @@ Controller: LB/RB how to travel, stick or D-pad where to, A go, Y double move, X
 
 ## True and invented
 
-True: the streets, creek, railroad, borough lines and landmarks, drawn from OpenStreetMap (© OpenStreetMap contributors, ODbL), and every fact told when a rose is left. Invented: the chase, the Thorn Detective Agency and everyone in it. York's last streetcar ran in 1939; the trolleys and their route are made up, and the bus routes are a guess.
+True: the streets, creek, railroad, borough lines and landmarks, drawn from OpenStreetMap (© OpenStreetMap contributors, ODbL), and every fact told when a rose is left. Invented: the White Rose and her doorstep roses, the bet, both newspapers (the Red Rose Courier is not a real paper), the Thorn Detective Agency and everyone in it. York and Lancaster really are the White Rose and Red Rose cities. York's last streetcar ran in 1939; the White Rose Trolley, a visitors' trolley on rubber tyres, and its route are made up, and the bus routes are a guess.
 
 The rose facts were checked against Pennsylvania historical markers, the York County History Center, the City of York, the National Park Service, the Pennsylvania Game Commission, the colleges' and companies' own histories, and Wikipedia. Where sources differ the fact is worded loosely ("thought to be", "usually dated", "about").
 

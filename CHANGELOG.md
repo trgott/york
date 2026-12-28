@@ -2,6 +2,14 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.18.0 (28 December 2026)
+
+- A new story. For years somebody has left white roses on York's doorsteps and nobody knows who. A Lancaster newspaper has bet it can unmask her before midnight and has hired the Thorn Detective Agency; the town is on her side. The festival game and its phone app are gone from the text.
+- She is now "spotted" where her phone used to ping: somebody rings the newspaper's tip line. A dark move is "by the back ways" where it was "phone off".
+- The trolley is the White Rose Trolley, a visitors' loop, and no longer old streetcars run for one night. It is still made up, and About says so.
+- The end of a chase says who won the bet.
+- No rule has changed.
+
 ## 1.17.0 (28 December 2026)
 
 - No more walks that barely go anywhere. Corners within about 130 m of each other are now one spot, so the shortest walk is about 130 m where it was 31 m. Renumbered.
