@@ -50,7 +50,7 @@ for n in junc:
         if math.hypot(c['x']-p[0],c['y']-p[1])<CLR: c['ids'].add(n); c['names']|=nst[n]; of[n]=i; break
     else: of[n]=len(cl); cl.append({'x':p[0],'y':p[1],'ids':{n},'names':set(nst[n])})
 # corners that end up a few steps apart are one spot: a walk between them would barely go anywhere. Join the closest pair, and again, until none are nearer than MERGE metres
-MERGE=110
+MERGE=130
 while MERGE:
     for c in cl: c['x']=sum(pos[n][0] for n in c['ids'])/len(c['ids']); c['y']=sum(pos[n][1] for n in c['ids'])/len(c['ids'])
     best=min(((math.hypot(a['x']-b['x'],a['y']-b['y']),i,j) for i,a in enumerate(cl) for j,b in enumerate(cl) if i<j),default=(1e9,))
@@ -420,7 +420,15 @@ while True:
         print('bus stop taken out at',names[x],'(next door to',names[b if x==a else a]+')'); done=True; break
     if not done: fixed.add((a,b)); print('bus stops left next door:',names[a],'-',names[b])
 callat()
+# a ride that still passes stops it cannot call at (they sit one walk apart) is taken off, and so is any ride that would then lead only to a dead end
+for e in sorted(bus):
+    if any(n in bstops for n in via[e][1:-1]): bus.discard(e); print('bus ride taken off',names[e[0]],'-',names[e[1]])
+while True:
+    dead=[e for e in sorted(bus) if any(bdeg(n)==1 and n not in tstops for n in e)]
+    if not dead: break
+    bus.discard(dead[0]); print('dead-end bus ride taken off',names[dead[0][0]],'-',names[dead[0][1]])
 bstops={n for e in bus for n in e}|tstops
+print('bus parts after the last pass',[len(c) for c in comps({n for e in bus for n in e},bus)],'furthest corner from a bus',max(fsteps(i) for i in range(len(P))),'walks')
 print('trolley stops',len(tstops),'edges',len(trolley),'parts',[len(c) for c in comps(tstops,trolley)])
 print('bus stops',len(bstops),'edges',len(bus),'parts',[len(c) for c in comps(bstops,bus)])
 for n,p in tl: print('  T',n,[names[i] for i in p if i in tstops])

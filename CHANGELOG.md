@@ -4,7 +4,7 @@ The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the build
 
 ## 1.17.0 (28 December 2026)
 
-- No more walks that barely go anywhere. Corners within about 110 m of each other are now one spot, so the shortest walk is about 100 m where it was 31 m. 195 spots, down from 207, and 56 bus stops. Renumbered.
+- No more walks that barely go anywhere. Corners within about 130 m of each other are now one spot, so the shortest walk is about 130 m where it was 31 m. 183 spots, down from 207, and 53 bus stops. Renumbered.
 - The computer detectives are re-tuned for the smaller board.
 
 ## 1.16.1 (28 December 2026)
