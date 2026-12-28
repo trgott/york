@@ -2,6 +2,11 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.12.1 (27 December 2026)
+
+- The haze shows again: a purple halo round every spot the White Rose could be on. It had been drawn smaller than the spot, so the spot hid it.
+- For search engines: a description, sharing tags, game details in the page, a sitemap, and a short text for readers without JavaScript.
+
 ## 1.12.0 (27 December 2026)
 
 - Eleven more real cross streets are on the board (Fulton, Charles, Franklin, Girard, Courtland, Hoke, Pearl, Harrison and Elm streets, Irving Road, Atlantic Avenue), so the very long walks in the east and west ends are broken up. 243 spots, renumbered.

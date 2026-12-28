@@ -76,7 +76,7 @@ const App = (() => {
     for (const [name, x, y] of [['WEST YORK', -2450, 900], ['NORTH YORK', 150, -2250], ['SPRING GARDEN', 1900, 1500], ['WEST MANCHESTER', -2500, -1500], ['SPRINGETTSBURY', 2500, -1500], ['YORK', 0, -330]]) text(name, X(x), Y(y), (close ? 22 : 16) * r, 'rgba(90,60,40,.55)', null);
     if (!g || $('hud').hidden) return;
     // where the detectives think she may be
-    if (g.maybe.length > 1) for (const n of g.maybe) dot(N[n].x, N[n].y, Math.max(5 * r, u * 0.9), 'rgba(138,122,176,.28)', null);
+    if (g.maybe.length > 1) for (const n of g.maybe) dot(N[n].x, N[n].y, 25 * r, 'rgba(138,122,176,.5)', 'rgba(90,70,140,.8)', 1.5 * r);
     // every spot: a number in the middle, and round it a pie with one slice for each way you can leave it
     const R0 = 8 * r, R1 = 14 * r;
     for (const n of N) { const x = X(n.x), y = Y(n.y); if (x < -30 || y < -30 || x > cv.width + 30 || y > cv.height + 30) continue; const ks = ['foot', 'bus', 'trolley', 'creek'].filter(k => k === 'foot' || stop[k].has(n.i)), w = Math.PI * 2 / ks.length;
