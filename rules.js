@@ -23,7 +23,7 @@ const Rose = (() => {
     for (let tries = 0; tecs.length < c.tecs; tries++) { const t = pick(DECK); if (!tecs.includes(t) && tecs.every(o => D[o][t] >= Math.max(1, 5 - Math.floor(tries / 400)))) tecs.push(t); }   // five moves apart if the draw allows, else four, else three
     const startPool = all.filter(s => tecs.every(t => D[t][s] >= 4)), start = pick(startPool), drops = [];
     for (let tries = 0; drops.length < c.drops && tries < 4000; tries++) { const d = pick(tries < 400 && drops.length < Math.min(2, DROPS.length) ? DROPS : all); if (d !== start && !tecs.includes(d) && !drops.includes(d) && drops.every(o => D[o][d] >= 5) && D[start][d] >= 4) drops.push(d); }
-    return { twice: c.twice, tix: tecs.map(() => ({ ...c.tix })), my: { ...c.mine }, cfg: c, turn: 0, pos: start, tecs, drops, done: [], dark: c.dark == null ? c.tecs : c.dark, log: [], last: null, lastTurn: 0, maybe: startPool, over: null, rnd };
+    return { twice: c.twice, tix: tecs.map(() => ({ ...c.tix })), my: { ...c.mine }, cfg: c, turn: 0, pos: start, tecs, drops, done: [], dark: c.dark == null ? c.tecs : c.dark, log: [], last: null, lastTurn: 0, maybe: startPool, over: null, rnd, hist: [{ who: 'start', turn: 0, pos: start, tecs: tecs.slice() }] };
   }
   // every move the White Rose may make: { to, way, dark }
   function moves(g) {
@@ -35,10 +35,11 @@ const Rose = (() => {
   const spread = (set, ways, g) => [...new Set(set.flatMap(n => ways.flatMap(k => adj[k][n])))].filter(n => !g.tecs.includes(n));
   // the White Rose's own move. Returns what happened, for the screen to tell; the last log entry says whether it was the first half of a double
   function rose(g, m, twice) {
-    if (g.over) return []; const ev = []; g.turn++; g.pos = m.to; if (m.dark) g.dark--; else g.my[m.way]--; if (twice && g.twice > 0 && g.turn < g.cfg.turns) g.twice--; else twice = false;
+    if (g.over) return []; const ev = [], from = g.pos; g.turn++; g.pos = m.to; if (m.dark) g.dark--; else g.my[m.way]--; if (twice && g.twice > 0 && g.turn < g.cfg.turns) g.twice--; else twice = false;
     g.maybe = spread(g.maybe, m.dark ? [...WAYS, 'creek'] : [m.way], g); const drop = g.drops.includes(m.to) && !g.done.includes(m.to), seen = g.cfg.seen.includes(g.turn) || drop;
     g.log.push({ turn: g.turn, way: m.dark ? 'dark' : m.way, at: seen ? m.to : null, drop, twice: !!twice });
     if (drop) { g.done.push(m.to); g.dark++; ev.push({ type: 'drop', at: m.to }); }
+    g.hist.push({ who: 'rose', turn: g.turn, way: m.way, dark: !!m.dark, from, to: m.to, pos: m.to, tecs: g.tecs.slice(), seen, drop });   // the whole chase, for looking back over afterwards
     if (seen) { g.maybe = [m.to]; g.last = m.to; g.lastTurn = g.turn; if (!drop) ev.push({ type: 'seen', at: m.to }); }
     if (twice && !moves(g).length) { g.over = 'cornered'; ev.push({ type: 'cornered' }); }
     return ev;
@@ -57,7 +58,7 @@ const Rose = (() => {
   }
   // detective i makes move m (null: stays). Her pass goes to the White Rose
   function tecGo(g, i, m, ev = []) {
-    if (g.over) return ev; if (m) { g.tix[i][m.way]--; g.my[m.way]++; ev.push({ type: 'tec', i, from: g.tecs[i], to: m.to, way: m.way }); g.tecs[i] = m.to; } g.maybe = g.maybe.filter(n => n !== g.tecs[i]);
+    if (g.over) return ev; if (m) { g.tix[i][m.way]--; g.my[m.way]++; ev.push({ type: 'tec', i, from: g.tecs[i], to: m.to, way: m.way }); const from = g.tecs[i]; g.tecs[i] = m.to; g.hist.push({ who: i, turn: g.turn, way: m.way, from, to: m.to, pos: g.pos, tecs: g.tecs.slice() }); } g.maybe = g.maybe.filter(n => n !== g.tecs[i]);
     if (g.tecs[i] === g.pos) { g.over = 'caught'; ev.push({ type: 'caught', by: i }); } return ev;
   }
   // after the last detective: is it over?

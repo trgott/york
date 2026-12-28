@@ -18,6 +18,7 @@ Created by Gottsch Digital LLC. Version 1.13.0. © 2026 Gottsch Digital LLC. All
 - The detectives learn how you travelled each move, and the festival app pings exactly where you are on moves 3, 8, 13, 18 and 24.
 - **Dark moves**, one for each detective, hide how you travelled and are the only way onto the kayak on the Codorus Creek, between five landings, where no detective can follow.
 - **Double moves**, two a night: two moves before the detectives get one.
+- When a chase ends you can look back over it move by move, with the White Rose's whole route shown.
 - Roses (an option, on by default): leaving a white rose at a gold flag gives your position away but earns one more dark move, and tells a true fact about York. Switch roses off on the setup screen for a pure chase.
 
 ## Controls

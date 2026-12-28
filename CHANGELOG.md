@@ -5,6 +5,7 @@ The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the build
 ## 1.13.0 (27 December 2026)
 
 - The view follows each detective the computer moves, one at a time, so you can see where each goes.
+- Look back over the chase: from the end screen, step through every move, hers and the detectives', one at a time, with nothing hidden and her route drawn in gold.
 - When the White Rose is off the screen she gets a marker and arrow at the edge, as the detectives do.
 - You can leave a chase: Esc, the Menu button, or Start on a controller.
 - The detectives' draw: they start five moves apart where the draw allows, otherwise four or three. Before, a draw that could not manage five let them start side by side (one game in nine with five detectives).
