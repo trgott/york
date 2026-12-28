@@ -63,7 +63,7 @@ for c in cl:
     mx=sum(pos[n][0] for n in c['ids'])/len(c['ids']); my=sum(pos[n][1] for n in c['ids'])/len(c['ids'])
     ns=sorted(c['names'],key=lambda n:(n not in('Market Street','George Street'),n))[:2]
     n=min(c['ids'],key=lambda n:(-len(set(ns)&nst[n]),-len(nst[n]),math.hypot(pos[n][0]-mx,pos[n][1]-my)))
-    c['x'],c['y']=pos[n]; moved+=math.hypot(pos[n][0]-mx,pos[n][1]-my)>25
+    c['x'],c['y']=mx,my; c['sx'],c['sy']=pos[n]; moved+=math.hypot(pos[n][0]-mx,pos[n][1]-my)>25   # the board is planned from the middle, as it always was, so the walks and the bus stops stay as they were; only where the spot is drawn moves
 print('spots moved from the middle onto a corner',moved)
 edges=set(); geo={}
 for name,g in adj.items():
@@ -625,7 +625,7 @@ for ti,e in enumerate(x for x in els if x['type']=='relation'):
         if len(p)>2: fills.append((area(r),ti,flat(loop(p,10))))
 for t in towns: t['fill']=[]
 for a_,ti,f in sorted(fills,reverse=True): towns[ti]['fill'].append(f)
-out={'box':list(big),'nodes':[[round(P[i][0]),round(P[i][1]),names[i]] for i in range(N)],'place':{str(i):k for k,i in lmn.items()},
+out={'box':list(big),'nodes':[[round(cl[i].get('sx',P[i][0])),round(cl[i].get('sy',P[i][1])),names[i]] for i in range(N)],'place':{str(i):k for k,i in lmn.items()},
  'foot':foot,'geo':[[round(v) for p in simp(geo[e][1],5) for v in p] if e in geo else [] for e in foot],'bus':sorted(bus),'trolley':sorted(trolley),'via':{k:[via.get(e,list(e)) for e in sorted(net)] for k,net in (('bus',bus),('trolley',trolley))},'creek':sorted(boat),'landings':land,
  'streets':streets,'water':[flat(simp(r,4)) for r in clip(creek)],'rail':[flat(simp(r,6)) for pts in rail for r in clip(pts)],'towns':towns,'land':lands,'kinds':ORDER}
 s='// York street geometry: (c) OpenStreetMap contributors, ODbL. Built by a script from an Overpass extract; coordinates are metres east and south of Continental Square.\nconst RoseMap = '+json.dumps(out,separators=(',',':'))+';\nif (typeof module !== "undefined") module.exports = RoseMap;\n'

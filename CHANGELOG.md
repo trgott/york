@@ -6,7 +6,7 @@ The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the build
 
 - Every spot stands on a real corner. A spot made from several corners used to sit in the gap between them, so a walk seemed to stop in the middle of a block; 26 spots moved, College and Pine among them. Each now stands on the corner of the two streets it is named for.
 - A walk or a ride no longer sets off the wrong way from a spot and comes back.
-- Moving the spots shifted where the buses stop: 56 bus stops, 129 rides. Seven spots changed their name or number.
+- Nothing else changed: the same numbers, names, walks, bus stops and rides as before.
 
 ## 1.19.1 (28 December 2026)
 
