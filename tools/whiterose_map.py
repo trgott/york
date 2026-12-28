@@ -54,6 +54,40 @@ print('degree hist',sorted(collections.Counter(deg[i] for i in range(len(cl))).i
 json.dump({'cl':[{'x':c['x'],'y':c['y'],'names':sorted(c['names'])} for c in cl],'edges':sorted(edges)},open('net.json','w'))
 print('creek segs',len(water),[w[0] for w in water][:20], 'bg',len(bg),'rail',len(rail))
 
+# ---------- campuses: walks through York College and Penn State York, on their real footpaths ----------
+cgeo=json.load(open('campus_geom.json'))['elements']; cpaths=[[xy(g['lat'],g['lon']) for g in e['geometry']] for e in json.load(open('campus.json'))['elements'] if e.get('tags',{}).get('highway') in('footway','path','pedestrian')]
+def hull(pts):
+    pts=sorted(set(pts)); cross=lambda o,a,b:(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]); lo=[]; up=[]
+    for p in pts:
+        while len(lo)>=2 and cross(lo[-2],lo[-1],p)<=0: lo.pop()
+        lo.append(p)
+    for p in reversed(pts):
+        while len(up)>=2 and cross(up[-2],up[-1],p)<=0: up.pop()
+        up.append(p)
+    return lo[:-1]+up[:-1]
+def inside(p,poly):
+    c=False
+    for (x1,y1),(x2,y2) in zip(poly,poly[1:]+poly[:1]):
+        if (y1>p[1])!=(y2>p[1]) and p[0]<(x2-x1)*(p[1]-y1)/(y2-y1)+x1: c=not c
+    return c
+for e in cgeo:
+    label={'York College of Pennsylvania':'York College','Penn State York':'Penn State York'}[e['tags']['name']]
+    poly=[xy(g['lat'],g['lon']) for g in e['geometry']] if e['type']=='way' else hull([xy(g['lat'],g['lon']) for m in e['members'] if m.get('role')=='outer' for g in m.get('geometry',[])])
+    cand=[p for w in cpaths for p in w if inside(p,poly) and inb(p)]; cx=sum(p[0] for p in poly)/len(poly); cy=sum(p[1] for p in poly)/len(poly); new=[]
+    far=lambda p:min([math.hypot(p[0]-c['x'],p[1]-c['y']) for c in cl]+[math.hypot(p[0]-q[0],p[1]-q[1]) for q in new])
+    while cand and len(new)<5:
+        p=max(cand,key=far) if new else min([q for q in cand if far(q)>=200] or cand,key=lambda q:math.hypot(q[0]-cx,q[1]-cy))
+        if far(p)<200: break
+        new.append(p)
+    base=len(cl)
+    for p in new: cl.append({'x':p[0],'y':p[1],'ids':set(),'names':{label},'label':label})
+    for i in range(base,len(cl)):
+        got=[]
+        for dd,j in sorted((math.hypot(cl[i]['x']-cl[j]['x'],cl[i]['y']-cl[j]['y']),j) for j in range(len(cl)) if j!=i):
+            if dd>520 or len(got)>=3: break
+            v=(cl[j]['x']-cl[i]['x'],cl[j]['y']-cl[i]['y'])
+            if all(math.degrees(math.acos(max(-1,min(1,(v[0]*(cl[k]['x']-cl[i]['x'])+v[1]*(cl[k]['y']-cl[i]['y']))/(math.hypot(*v)*math.hypot(cl[k]['x']-cl[i]['x'],cl[k]['y']-cl[i]['y']))))))>40 for k in got): got.append(j); edges.add((min(i,j),max(i,j),'campus walk'))
+    print(label,'walk spots',len(new),[(round(p[0]),round(p[1])) for p in new])
 # ---------- no dead ends: a spot with one way out gets a short lane to its nearest neighbour, or, if nothing is near, comes off the board ----------
 while True:
     pairs=set((a,b) for a,b,_ in edges); nb=collections.defaultdict(set)
@@ -79,6 +113,7 @@ byname=collections.defaultdict(list)
 for a,b,n in edges: byname[n].append((a,b))
 short=lambda n: re.sub(r' (Street|Avenue|Boulevard|Road)$','',n)
 def nm(c):
+    if 'label' in c: return c['label']
     ns=sorted(c['names'],key=lambda n:(n not in('Market Street','George Street'),n)); return f"{short(ns[0])} and {short(ns[1])}" if short(ns[0])!=short(ns[1]) else f"{ns[0]} and {ns[1]}"
 names=[nm(c) for c in cl]
 LM={'Continental Square':(39.9626,-76.7277),'Central Market':(39.9634,-76.7296),'the Yorktowne Hotel':(39.9622,-76.7262),'the Strand Theatre':(39.9640,-76.7277),'the railroad station':(39.9668,-76.7262),'the Fairgrounds gate':(39.9560,-76.7500),'Penn Park':(39.9570,-76.7325),'Farquhar Park':(39.9712,-76.7370)}
@@ -139,7 +174,14 @@ def comps(nodes,edges):
         out.append(c)
     return sorted(out,key=len,reverse=True)
 tstops,tl=pick(TROLLEY_ST,700); trolley=link(tstops,tl)
-bstops,bl=pick(BUS_ST,310,first=sorted(tstops)); bus=link(bstops,bl,700); big1=comps({n for e in bus for n in e},bus)[0]; bus={e for e in bus if e[0] in big1}; bstops={n for e in bus for n in e}|tstops
+# a bus stop at the edge of each campus: the corners on a bus street that a campus walk comes out at
+gates=set()
+for a,b,n in edges:
+    if n=='campus walk':
+        for g_,o in ((a,b),(b,a)):
+            if 'label' not in cl[g_] and 'label' in cl[o] and any(g_ in p for _,p in lines(BUS_ST)): gates.add(g_)
+print('campus gates with a bus stop',[names[g_] for g_ in gates])
+bstops,bl=pick(BUS_ST,310,first=sorted(tstops|gates)); bus=link(bstops,bl,700); big1=comps({n for e in bus for n in e},bus)[0]; bus={e for e in bus if e[0] in big1}; bstops={n for e in bus for n in e}|tstops
 print('trolley stops',len(tstops),'edges',len(trolley),'parts',[len(c) for c in comps(tstops,trolley)])
 print('bus stops',len(bstops),'edges',len(bus),'parts',[len(c) for c in comps(bstops,bus)])
 for n,p in tl: print('  T',n,[names[i] for i in p if i in tstops])

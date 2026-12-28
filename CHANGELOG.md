@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.10.0 (27 December 2026)
+
+- You can walk through York College (five spots) and Penn State York (two), placed on their real footpaths, with bus stops at the campus edges: George and Country Club and Kings Mill and Richland for York College, Albemarle and Rathton and Broad and Rathton for Penn State York.
+
 ## 1.9.2 (27 December 2026)
 
 - Bus hops shortened: a bus line now stops at a corner in between wherever two stops were more than 700 m apart, so a bus ride sits between a walk and a trolley ride (averages about 250 m, 470 m and 1 km).
