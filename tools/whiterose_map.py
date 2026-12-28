@@ -476,6 +476,16 @@ at=lambda x,y:min(range(len(P)),key=lambda j:math.hypot(P[j][0]-x,P[j][1]-y))
 for w in ([at(-707,1522),at(-471,1385),at(-476,1120),at(-613,793)],[at(-92,1508),at(171,1779),at(616,1765)]):   # and one from Newberry and Springettsbury to the trolley at George and Country Club, for the same reason
     assert all((a_,b_) in FOOT for a_,b_ in zip(w,w[1:])) and not any(n in bstops for n in w[1:-1]) and w[0] in bstops and w[-1] in bstops,[names[n] for n in w]
     kk=(min(w[0],w[-1]),max(w[0],w[-1])); bus.add(kk); via[kk]=w if w[0]<w[-1] else w[::-1]; print('bus ride added',[names[n] for n in w])
+# the west end has one stop for bus and trolley, at Adams and Carlisle: the trolley loops out Market Street and back by Carlisle Avenue and Belvidere, and a bus runs from there down Adams Street and in along Carlisle Avenue. Before, the bus lines just ended at Carlisle Road and at Market and Adams
+AC,CC,MA=at(-2927,81),at(-2461,242),at(-2850,1006)
+def ride(net,w):
+    assert all((a_,b_) in FOOT for a_,b_ in zip(w,w[1:])),[names[n] for n in w]
+    kk=(min(w[0],w[-1]),max(w[0],w[-1])); net.add(kk); via[kk]=w if w[0]<w[-1] else w[::-1]
+for e in [e for e in trolley if CC in e or MA in e]: trolley.discard(e)
+for e in [e for e in bus if CC in e]: bus.discard(e)
+ride(trolley,[AC,at(-2863,845),MA,at(-2682,992),at(-2022,826),at(-1891,774),at(-1530,628)]); ride(trolley,[AC,CC,at(-2214,-79),at(-1913,132),at(-1633,-271)])
+ride(bus,[AC,at(-2863,845),MA]); ride(bus,[AC,CC,at(-2104,403),at(-1913,132)])
+tstops={n for e in trolley for n in e}
 bstops={n for e in bus for n in e}|tstops
 print('bus parts after the last pass',[len(c) for c in comps({n for e in bus for n in e},bus)],'furthest corner from a bus',max(fsteps(i) for i in range(len(P))),'walks')
 print('trolley stops',len(tstops),'edges',len(trolley),'parts',[len(c) for c in comps(tstops,trolley)])

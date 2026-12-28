@@ -8,7 +8,8 @@ The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the build
 - A bus or trolley line no longer drives out to a spot it only passes and turns round; it cuts straight across the corner. Seven rides were drawn that way.
 - Two bus rides that share a road are drawn as one line, not two side by side.
 - A walk through the fairgrounds and one through Memorial Park: a single spot in each, joined to a corner on either side. And a walk across Penn Park, from the Penn Park spot to Beaver and College. 185 spots in all, down from 207, and 52 bus stops.
-- A bus from Grantley and Jackson through York College to College and Penn, so that stop is no longer the end of a line. Another from Newberry and Springettsbury to the trolley at George and Country Club, for the same reason. The walk along Kings Mill Road between Kings Mill and Penn and Grantley and Jackson is gone.
+- A bus from Grantley and Jackson through York College to College and Penn, so that stop is no longer the end of a line. Another from Newberry and Springettsbury to the trolley at George and Country Club, for the same reason.
+- The west end has one stop for bus and trolley, at Adams and Carlisle, in place of the two at Carlisle Road and at Market and Adams where the bus lines just ended. The trolley loops out Market Street and back by Carlisle Avenue and Belvidere. 12 trolley stops. The walk along Kings Mill Road between Kings Mill and Penn and Grantley and Jackson is gone.
 - The computer detectives are re-tuned for the smaller board.
 
 ## 1.16.1 (28 December 2026)
