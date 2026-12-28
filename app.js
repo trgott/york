@@ -143,7 +143,9 @@ const App = (() => {
     if (side === 'rose' || g.over) { const a = anim.find(q => q.who === 'rose'), p = a ? a.at : N[g.pos], x = X(p.x), y = Y(p.y);
       // off the screen, she gets an arrow at the edge too, like the detectives
       if (x < pad0 || y < pad0 || x > cv.width - pad0 || y > mvTop - pad0) { const ang = Math.atan2(y - mvTop / 2, x - cv.width / 2), ex = Math.max(pad0, Math.min(cv.width - pad0, x)), ey = Math.max(pad0, Math.min(mvTop - pad0, y)); c.beginPath(); c.moveTo(ex + Math.cos(ang) * 32 * r, ey + Math.sin(ang) * 32 * r); c.lineTo(ex + Math.cos(ang + 1.9) * 19 * r, ey + Math.sin(ang + 1.9) * 19 * r); c.lineTo(ex + Math.cos(ang - 1.9) * 19 * r, ey + Math.sin(ang - 1.9) * 19 * r); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2 * r; c.strokeStyle = INK; c.stroke(); c.beginPath(); c.arc(ex, ey, 18 * r, 0, 7); c.fillStyle = '#2a3050'; c.fill(); c.stroke(); rose(ex, ey, 9 * r); }
-      else rose(x, y - 4 * r, 11 * r); }
+      else { // two rings spread out from her and fade, about once every two seconds, so she is easy to find
+        for (const o of [0, 0.5]) { const p = (now / 1800 + o) % 1; c.beginPath(); c.arc(x, y - 4 * r, (14 + p * 34) * r, 0, 7); c.lineWidth = 4 * r; c.strokeStyle = `rgba(255,255,255,${(1 - p) * 0.9})`; c.stroke(); c.lineWidth = 1.5 * r; c.strokeStyle = `rgba(42,48,80,${(1 - p) * 0.8})`; c.stroke(); }
+        rose(x, y - 4 * r, (12 + Math.sin(now / 290) * 1.5) * r); } }
   }
   function tween(dt) { for (const a of anim) { a.t += dt / a.dur; const k = Math.min(1, a.t), e = k * k * (3 - 2 * k); a.at = { x: a.from.x + (a.to.x - a.from.x) * e, y: a.from.y + (a.to.y - a.from.y) * e }; } anim = anim.filter(a => a.t < 1); }
   const loop = () => { draw(); if (toastT > 0 && (toastT -= fdt) <= 0) $('msg').hidden = true; pad(); requestAnimationFrame(loop); };

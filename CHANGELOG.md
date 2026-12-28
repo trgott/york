@@ -5,6 +5,7 @@ The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the build
 ## 1.15.0 (27 December 2026)
 
 - Colour under the board. Parks, woods, cemeteries and ponds are drawn as their real shapes, with York College, Penn State York, the hospitals and the fairgrounds each in a pale tint of their own. Every borough and township has its own shade of ground, and downtown is a touch warmer. None of it changes the game.
+- The White Rose pulses: rings spread out from her so she is easy to find on the board.
 - More to learn from the roses: 43 facts, up from 14, each checked against a source. A rose left close to a landmark tells that landmark's fact; elsewhere the general facts take turns, starting from a different one each visit. The Prohibition fact is gone.
 
 ## 1.14.0 (27 December 2026)
