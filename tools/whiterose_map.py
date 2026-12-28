@@ -158,6 +158,9 @@ for e in json.load(open(DATA('land.json')))['elements']:
     p,a_,b_=best; i=len(cl); cl.append({'x':p[0],'y':p[1],'ids':set(),'names':{label},'label':label})
     for j in (a_,b_): edges.add((j,i,'park walk'))
     print(label,'walk through at',(round(p[0]),round(p[1])),'between',sorted(cl[a_]['names']),'and',sorted(cl[b_]['names']))
+# and one across Penn Park, corner to corner: from the spot on its south-west side to Beaver Street and College Avenue
+pk=[min(range(len(cl)),key=lambda j:math.hypot(cl[j]['x']-x,cl[j]['y']-y)) for x,y in ((-83,769),(10,544))]
+edges.add((min(pk),max(pk),'park walk')); print('Penn Park walk',sorted(cl[pk[0]]['names']),'-',sorted(cl[pk[1]]['names']),round(math.hypot(cl[pk[0]]['x']-cl[pk[1]]['x'],cl[pk[0]]['y']-cl[pk[1]]['y'])),'m')
 # ---------- no dead ends: a spot with one way out gets a short lane to its nearest neighbour, or, if nothing is near, comes off the board ----------
 while True:
     pairs=set((a,b) for a,b,_ in edges); nb=collections.defaultdict(set)

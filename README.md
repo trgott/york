@@ -39,6 +39,6 @@ The rose facts were checked against Pennsylvania historical markers, the York Co
 
 - `python3 tools/whiterose_map.py` rebuilds `map.js` from the OpenStreetMap extracts in `tools/data/` (streets, the two campuses, Farquhar Park, and the parks, grounds and water drawn in colour; fetched from the Overpass API, © OpenStreetMap contributors, ODbL).
 - `node tools/test.js` plays 1,800 whole games and fails if a draw or a move ever breaks a rule, or the board has a dead end, an unreachable spot or a bus line that just ends. Run it after any change to the rules or the map.
-- `node tools/sim.js` measures the balance: how often the computer White Rose escapes the computer detectives. It stands at about 61% against three, 41% against four and 31% against five.
+- `node tools/sim.js` measures the balance: how often the computer White Rose escapes the computer detectives. It stands at about 60% against three, 44% against four and 32% against five.
 
 The earlier builder game, York, is in the git history at tag `v1.4.1`.
