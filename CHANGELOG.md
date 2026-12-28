@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.19.3 (28 December 2026)
+
+- Fixed: the lines of the moves on offer ran across the spot numbers and hid them. The numbers are drawn again on top.
+
 ## 1.19.2 (28 December 2026)
 
 - Every spot stands on a real corner. A spot made from several corners used to sit in the gap between them, so a walk seemed to stop in the middle of a block; 26 spots moved, College and Pine among them. Each now stands on the corner of the two streets it is named for.

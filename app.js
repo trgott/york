@@ -134,9 +134,11 @@ const App = (() => {
     if (haze && g.maybe.length > 1) for (const n of g.maybe) dot(N[n].x, N[n].y, 25 * r, 'rgba(138,122,176,.5)', 'rgba(90,70,140,.8)', 1.5 * r);
     // every spot: a number in the middle, and round it a pie with one slice for each way you can leave it
     const R0 = 8 * r, R1 = 14 * r;
+    // a spot's number on its cream disc. Drawn with the spot, and again over the lines of the moves on offer, which would otherwise run across it
+    const num = n => { dot(n.x, n.y, R0, '#fbf5e4', INK, r); c.font = `bold ${(n.i > 98 ? 8.5 : 10) * r}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = INK; c.fillText(String(n.i + 1), X(n.x), Y(n.y) + 0.5 * r); };
     for (const n of N) { const x = X(n.x), y = Y(n.y); if (x < -30 || y < -30 || x > cv.width + 30 || y > cv.height + 30) continue; const ks = ['foot', 'bus', 'trolley', 'creek'].filter(k => k === 'foot' || stop[k].has(n.i)), w = Math.PI * 2 / ks.length;
       ks.forEach((k, j) => { c.beginPath(); c.moveTo(x, y); c.arc(x, y, R1, -Math.PI / 2 + j * w, -Math.PI / 2 + (j + 1) * w + 0.01); c.closePath(); c.fillStyle = PIE[k]; c.fill(); if (ks.length > 1) { c.lineWidth = r; c.strokeStyle = INK; c.stroke(); } });
-      c.beginPath(); c.arc(x, y, R1, 0, 7); c.lineWidth = 1.5 * r; c.strokeStyle = INK; c.stroke(); dot(n.x, n.y, R0, '#fbf5e4', INK, r); c.font = `bold ${(n.i > 98 ? 8.5 : 10) * r}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = INK; c.fillText(String(n.i + 1), x, y + 0.5 * r);
+      c.beginPath(); c.arc(x, y, R1, 0, 7); c.lineWidth = 1.5 * r; c.strokeStyle = INK; c.stroke(); num(n);
       if (n.place && close) { const o = OFF[n.name] || [0, -26]; labels.unshift([n.name.replace(/^the /, ''), x + o[0] * r, y + o[1] * r, 15 * r, '#6a3020']); } }
     // names go on last, over the spots, and a name that would sit on another is left off until you zoom in
     const put = []; for (const [t, x, y, px, col] of labels) { const w = t.length * px * 0.3 + 4 * r, h = px * 0.7; if (put.some(q => Math.abs(q[0] - x) < q[2] + w && Math.abs(q[1] - y) < q[3] + h)) continue; put.push([x, y, w, h]); text(t, x, y, px, col); }
@@ -145,6 +147,7 @@ const App = (() => {
     if (rev == null && g.last != null && (g.last !== g.pos || (side === 'tec' && !g.over))) { const n = N[g.last]; rose(X(n.x), Y(n.y), 9 * r, true); text(`seen, move ${g.lastTurn}`, X(n.x), Y(n.y) + 20 * r, 14 * r, '#5a4a80'); }
     // the moves on offer
     if (!busy && !g.over) opts.forEach((m, i) => { const a = N[me()], b = N[m.to], col = WAY[m.way][1], on = i === sel, path = m.way === 'creek' ? boatPath(me(), m.to) : pathOf(m.way, me(), m.to); line(path, (on ? 9 : 5) * r, INK); line(path, (on ? 6 : 2.5) * r, col); c.beginPath(); c.arc(X(b.x), Y(b.y), (on ? 22 + Math.sin(now / 160) * 2 : 18) * r, 0, 7); c.lineWidth = (on ? 5 : 3) * r; c.strokeStyle = INK; c.stroke(); c.lineWidth = (on ? 3 : 1.5) * r; c.strokeStyle = col; c.stroke(); });
+    if (!busy && !g.over && opts.length) for (const n of N) { const x = X(n.x), y = Y(n.y); if (x > -30 && y > -30 && x < cv.width + 30 && y < cv.height + 30) num(n); }
     // the detectives: each her own colour, a pin standing over her spot with a pulsing ring, and an arrow at the edge of the screen when she is off it
     const mvTop = $('move').hidden ? cv.height : $('move').getBoundingClientRect().top * r, pad0 = 34 * r;
     g.tecs.forEach((t, i) => { const a = anim.find(q => q.who === i), p = a ? a.at : N[t], x = X(p.x), y = Y(p.y), col = TCOL[i % TCOL.length], k = 14 * r, away = Rose.D[t][g.pos];
