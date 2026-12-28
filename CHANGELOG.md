@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.19.5 (28 December 2026)
+
+- Bus and trolley lines turn a corner cleanly. Where a line changed from one side of its road to the other at a turn, it used to overshoot and leave a small hook; now the two stretches meet in one square corner.
+
 ## 1.19.4 (28 December 2026)
 
 - Fixed: about one five-detective chase in 33,000 could not start, because the detectives' draw left the White Rose no spot four moves from them all. Now the detectives draw again whenever she would have fewer than 20 spots to start on, which also ends the starts where they as good as knew where she was.
