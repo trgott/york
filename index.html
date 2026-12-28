@@ -37,6 +37,8 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #move p { margin: 0; }
 /* the travel box shrinks to one line when it is not in use, and opens when you point at it or press something */
 #move.mini { width: auto; max-width: min(700px, 96vw); padding: 3px 14px; cursor: pointer; } #move.mini #where, #move.mini #btns, #move.mini #keys { display: none; } #move.mini #msg { margin: -3px -14px 3px !important; } #move.mini #pick::after { content: '  ▲'; color: #6a8ad0; }
+#tq { display: inline-block; width: 20px; text-align: center; margin-left: 6px; border: 2px solid #a8c8ff; color: #a8c8ff; border-radius: 50%; line-height: 16px; font-size: 16px; cursor: pointer; } #tq:hover { background: #a8c8ff; color: #2a3050; }
+#hud.mini { width: auto; padding: 3px 12px; cursor: pointer; } #hud.mini p:not(#clock) { display: none; } #hud.mini #quit { margin-bottom: 0; float: none; margin: 0 0 0 10px; order: 2; } #hud.mini { display: flex; align-items: center; } #hud.mini[hidden] { display: none; } #hud.mini #clock { white-space: nowrap; margin: 0; } #hud.mini #clock::after { content: '  ▼'; color: #a8c8ff; }
 #quit { float: right; font: inherit; font-size: 16px; color: #fff; background: #2a3050; border: 2px solid #fff; padding: 0 8px; margin: 0 0 4px 8px; cursor: pointer; }
 #move small, #hud small { color: #6a8ad0; font-size: 16px; }
 #move button, #sheet button { font: inherit; color: inherit; background: #fbf5e4; border: 3px solid #1c1420; padding: 4px 12px; margin: 6px 4px 0; cursor: pointer; }
@@ -48,7 +50,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #sheet h1 { font-size: 40px; line-height: 44px; margin: 0 0 8px; font-weight: normal; }
 #sheet button { display: block; width: 100%; text-align: left; margin: 6px 0 0; }
 #sheet dt { color: #b83828; } #sheet dd { margin: 0 0 8px; }
-#credit { position: fixed; right: 8px; bottom: 4px; color: #fff; opacity: .7; font-size: 16px; text-shadow: 1px 1px #000; }
+#credit { position: fixed; right: 8px; bottom: 2px; color: #4a3a2a; opacity: .8; font-size: 14px; pointer-events: none; }
 kbd { font: inherit; background: #1c1420; color: #fff; padding: 0 5px; }
 </style>
 </head>
@@ -59,6 +61,7 @@ kbd { font: inherit; background: #1c1420; color: #fff; padding: 0 5px; }
 <div id="move" class="box" hidden><p id="msg" hidden></p><div id="act"><p id="where"></p><p id="pick"></p><div id="btns"></div><p id="keys"></p></div></div>
 <div id="tecs" class="box" hidden></div>
 <div id="legend" class="box" hidden><p><i style="background:#fff"></i>White: on foot</p><p><i style="background:#2c6ce0"></i>Blue: bus</p><p><i style="background:#e04838"></i>Red: trolley</p><p><i style="background:#3a2c48"></i>Dark, dotted: kayak (dark move only)</p><p id="lhaze"><i style="background:#8a7ab0"></i>Haze: where the White Rose could be</p></div>
+<div id="credit">Map © OpenStreetMap contributors</div>
 <div id="modal"><div id="sheet" class="box"></div></div>
 <script src="map.js?v=1.14.0"></script>
 <script src="rules.js?v=1.14.0"></script>
