@@ -54,6 +54,20 @@ print('degree hist',sorted(collections.Counter(deg[i] for i in range(len(cl))).i
 json.dump({'cl':[{'x':c['x'],'y':c['y'],'names':sorted(c['names'])} for c in cl],'edges':sorted(edges)},open('net.json','w'))
 print('creek segs',len(water),[w[0] for w in water][:20], 'bg',len(bg),'rail',len(rail))
 
+# ---------- no dead ends: a spot with one way out gets a short lane to its nearest neighbour, or, if nothing is near, comes off the board ----------
+while True:
+    pairs=set((a,b) for a,b,_ in edges); nb=collections.defaultdict(set)
+    for a,b in pairs: nb[a].add(b); nb[b].add(a)
+    de=[i for i in range(len(cl)) if len(nb[i])<=1]
+    if not de: break
+    kill=set()
+    for i in de:
+        c=sorted((math.hypot(cl[i]['x']-cl[j]['x'],cl[i]['y']-cl[j]['y']),j) for j in range(len(cl)) if j!=i and j not in nb[i])
+        if c and c[0][0]<450: edges.add((min(i,c[0][1]),max(i,c[0][1]),'lane')); print('lane',sorted(cl[i]['names']),'<->',sorted(cl[c[0][1]]['names']),round(c[0][0]),'m')
+        else: kill.add(i); print('off the board',sorted(cl[i]['names']))
+    if kill:
+        keep=[i for i in range(len(cl)) if i not in kill]; new={o:k for k,o in enumerate(keep)}; cl=[cl[i] for i in keep]
+        edges={(new[a],new[b],n) for a,b,n in edges if a in new and b in new}
 # ---------- game map ----------
 N=len(cl); P=[(c['x'],c['y']) for c in cl]
 foot=sorted(set((a,b) for a,b,_ in edges))

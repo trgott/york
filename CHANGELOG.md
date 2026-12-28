@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.9.1 (27 December 2026)
+
+- No dead ends: every spot now has at least two ways out on foot. Four short street links added, and one stranded spot at the edge of the map removed (203 spots).
+
 ## 1.9.0 (27 December 2026)
 
 - Roses are now a trade: each rose you leave earns one more dark move, at the price of being seen there. Roses are an option on the White Rose setup screen, on by default.
