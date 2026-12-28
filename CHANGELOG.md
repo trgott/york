@@ -2,6 +2,11 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.12.3 (27 December 2026)
+
+- No more white lines that leave a spot and stop. The bigger streets under the board were drawn white for their whole length, so they looked like walks running on past the last spot. Every street is now plain ground, and only the board's own walks are white.
+- A street that jogs a few yards sideways at a corner is one street again. Four walks appear: Market and Albemarle to Albemarle and Philadelphia, Penn and Philadelphia to North and Penn, Boundary and Maple to George and Maple, Hill and Irving to Albemarle and Irving. 71 bus stops.
+
 ## 1.12.2 (27 December 2026)
 
 - Pershing Avenue no longer stops at King Street: it runs on through Market Street to Philadelphia Street. The map data marks old rail track in that street, and the builder had taken it for a railway.

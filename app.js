@@ -67,8 +67,8 @@ const App = (() => {
     for (const n of stop.creek) { const i = PIER[n]; line([N[n].x, N[n].y, creekLine[i], creekLine[i + 1]], 3 * r, PIE.creek, [9 * r, 6 * r]); }
     for (const l of M.rail) line(l, 1.5 * r, '#6a5a50', [6 * r, 4 * r]);
     for (const [net, pts] of M.streets) if (!net) line(pts, Math.max(1, cam.s * 7), '#d2c296');
-    for (const [net, pts] of M.streets) if (net) line(pts, Math.max(2 * r, cam.s * 15), '#a89468');
-    for (const [net, pts] of M.streets) if (net) line(pts, Math.max(1 * r, cam.s * 10), '#fbf5e4');
+    // the bigger streets are drawn a little wider, but still as plain ground: only the board's own walks, drawn over them, stand out, so no road seems to leave a spot and stop
+    for (const [net, pts] of M.streets) if (net) line(pts, Math.max(1.5, cam.s * 11), '#d2c296');
     const labels = [];
     for (const l of [...LAND, ...AWAY]) { const x = X(l.x), y = Y(l.y), k = Math.max(7 * r, Math.min(15 * r, cam.s * 55)); if (x < -80 || y < -80 || x > cv.width + 80 || y > cv.height + 80) continue; if (!l.away) icon(l.kind, x, y, k); if (close || l.away) labels.push([l.name, x, y + (l.away ? 0 : k * 1.9), (l.away ? 15 : 13) * r, '#5a3a28']); }
     // every connection drawn stop to stop in its own colour: white for foot, blue for the bus, red for the trolley

@@ -24,6 +24,19 @@ for e in els:
     if name in NET:
         for nid,p in zip(e['nodes'],pts): pos[nid]=p; nst[nid].add(name)
         for a,b in zip(e['nodes'],e['nodes'][1:]): adj[name][a].add(b); adj[name][b].add(a)
+# a street that jogs a few yards sideways at a corner is still one street: join its loose ends where they nearly meet
+for name,g in list(adj.items()):
+    comp={}
+    for s0 in list(g):
+        if s0 in comp: continue
+        comp[s0]=s0; q=[s0]
+        while q:
+            u=q.pop()
+            for v in g[u]:
+                if v not in comp: comp[v]=s0; q.append(v)
+    for e0 in [n for n in list(g) if len(g[n])==1]:
+        c=[(math.hypot(pos[e0][0]-pos[m][0],pos[e0][1]-pos[m][1]),m) for m in g if comp[m]!=comp[e0]]
+        if c and min(c)[0]<90: dd,m=min(c); g[e0].add(m); g[m].add(e0); print('street joined across a jog',name,round(dd),'m')
 junc=[n for n,s in nst.items() if len(s)>=2 and inb(pos[n])]
 cl=[]; of={}
 for n in junc:
