@@ -473,8 +473,9 @@ while True:
     bus.discard(dead[0]); print('dead-end bus ride taken off',names[dead[0][0]],'-',names[dead[0][1]])
 # a bus out of Grantley and Jackson the other way, through York College to Penn Street and on to College Avenue, so the stop is not the end of a line
 at=lambda x,y:min(range(len(P)),key=lambda j:math.hypot(P[j][0]-x,P[j][1]-y))
-w=[at(-707,1522),at(-471,1385),at(-476,1120),at(-613,793)]; assert all((a_,b_) in FOOT for a_,b_ in zip(w,w[1:])) and not any(n in bstops for n in w[1:-1]) and w[0] in bstops and w[-1] in bstops,[names[n] for n in w]
-kk=(min(w[0],w[-1]),max(w[0],w[-1])); bus.add(kk); via[kk]=w if w[0]<w[-1] else w[::-1]; print('bus ride added',[names[n] for n in w])
+for w in ([at(-707,1522),at(-471,1385),at(-476,1120),at(-613,793)],[at(-92,1508),at(171,1779),at(616,1765)]):   # and one from Newberry and Springettsbury to the trolley at George and Country Club, for the same reason
+    assert all((a_,b_) in FOOT for a_,b_ in zip(w,w[1:])) and not any(n in bstops for n in w[1:-1]) and w[0] in bstops and w[-1] in bstops,[names[n] for n in w]
+    kk=(min(w[0],w[-1]),max(w[0],w[-1])); bus.add(kk); via[kk]=w if w[0]<w[-1] else w[::-1]; print('bus ride added',[names[n] for n in w])
 bstops={n for e in bus for n in e}|tstops
 print('bus parts after the last pass',[len(c) for c in comps({n for e in bus for n in e},bus)],'furthest corner from a bus',max(fsteps(i) for i in range(len(P))),'walks')
 print('trolley stops',len(tstops),'edges',len(trolley),'parts',[len(c) for c in comps(tstops,trolley)])
