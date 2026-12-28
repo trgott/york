@@ -2,6 +2,11 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.9.2 (27 December 2026)
+
+- Bus hops shortened: a bus line now stops at a corner in between wherever two stops were more than 700 m apart, so a bus ride sits between a walk and a trolley ride (averages about 250 m, 470 m and 1 km).
+- Dead ends fixed properly: a link that only doubled the road already there no longer counts. The 11th Avenue spur and two other stubs are off the board (198 spots).
+
 ## 1.9.1 (27 December 2026)
 
 - No dead ends: every spot now has at least two ways out on foot. Four short street links added, and one stranded spot at the edge of the map removed (203 spots).

@@ -62,7 +62,11 @@ while True:
     if not de: break
     kill=set()
     for i in de:
-        c=sorted((math.hypot(cl[i]['x']-cl[j]['x'],cl[i]['y']-cl[j]['y']),j) for j in range(len(cl)) if j!=i and j not in nb[i])
+        # the new lane must leave in a different direction from the way already there, or it is the same road twice
+        def turn(j):
+            v=(cl[j]['x']-cl[i]['x'],cl[j]['y']-cl[i]['y'])
+            return all(math.degrees(math.acos(max(-1,min(1,(v[0]*(cl[k]['x']-cl[i]['x'])+v[1]*(cl[k]['y']-cl[i]['y']))/(math.hypot(*v)*math.hypot(cl[k]['x']-cl[i]['x'],cl[k]['y']-cl[i]['y']))))))>50 for k in nb[i])
+        c=sorted((math.hypot(cl[i]['x']-cl[j]['x'],cl[i]['y']-cl[j]['y']),j) for j in range(len(cl)) if j!=i and j not in nb[i] and turn(j))
         if c and c[0][0]<450: edges.add((min(i,c[0][1]),max(i,c[0][1]),'lane')); print('lane',sorted(cl[i]['names']),'<->',sorted(cl[c[0][1]]['names']),round(c[0][0]),'m')
         else: kill.add(i); print('off the board',sorted(cl[i]['names']))
     if kill:
@@ -110,10 +114,17 @@ def pick(streets,gap,first=()):
     for n in sorted(on,key=lambda n:(-(n in ends),rank[n],math.hypot(*P[n]))):
         if n not in out and all(dist(n,o)>=gap for o in out): out.append(n)
     return set(out),ls
-def link(stops,ls):
+def link(stops,ls,maxhop=None):
     e=set()
     for _,p in ls:
         st=[n for n in p if n in stops]
+        # no hop longer than maxhop where the street has a corner to stop at in between
+        while maxhop and len(st)>1:
+            for a,b in zip(st,st[1:]):
+                mid=[n for n in p[p.index(a)+1:p.index(b)]]
+                if dist(a,b)>maxhop and mid:
+                    m=min(mid,key=lambda n:abs(dist(a,n)-dist(n,b))); st.insert(st.index(b),m); break
+            else: break
         for a,b in zip(st,st[1:]): e.add((min(a,b),max(a,b)))
     return e
 def comps(nodes,edges):
@@ -128,7 +139,7 @@ def comps(nodes,edges):
         out.append(c)
     return sorted(out,key=len,reverse=True)
 tstops,tl=pick(TROLLEY_ST,700); trolley=link(tstops,tl)
-bstops,bl=pick(BUS_ST,310,first=sorted(tstops)); bus=link(bstops,bl); big1=comps({n for e in bus for n in e},bus)[0]; bus={e for e in bus if e[0] in big1}; bstops={n for e in bus for n in e}|tstops
+bstops,bl=pick(BUS_ST,310,first=sorted(tstops)); bus=link(bstops,bl,700); big1=comps({n for e in bus for n in e},bus)[0]; bus={e for e in bus if e[0] in big1}; bstops={n for e in bus for n in e}|tstops
 print('trolley stops',len(tstops),'edges',len(trolley),'parts',[len(c) for c in comps(tstops,trolley)])
 print('bus stops',len(bstops),'edges',len(bus),'parts',[len(c) for c in comps(bstops,bus)])
 for n,p in tl: print('  T',n,[names[i] for i in p if i in tstops])
