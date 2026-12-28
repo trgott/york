@@ -5,6 +5,7 @@ The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the build
 ## 1.12.1 (27 December 2026)
 
 - The haze shows again: a purple halo round every spot the White Rose could be on. It had been drawn smaller than the spot, so the spot hid it.
+- The haze is now an option on both menus, and starts switched off.
 - For search engines: a description, sharing tags, game details in the page, a sitemap, and a short text for readers without JavaScript.
 
 ## 1.12.0 (27 December 2026)
