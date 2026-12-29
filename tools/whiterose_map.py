@@ -498,27 +498,113 @@ ride(trolley,[AC,AP,MA,at(-2682,992,'Market and Highland'),at(-2022,826,'Market 
 ride(bus,[AC,AP,MA]); ride(bus,[AC,CC,at(-2104,403,'Carlisle and Pennsylvania'),BP])
 tstops={n for e in trolley for n in e}
 bstops={n for e in bus for n in e}|tstops
-# the rule on the board is "along the blue lines to the next blue spot", so it has to be true at every corner where lines meet without a stop: from each stop, a ride to every stop that can be reached along the blue lines past plain corners only. Stops one walk apart stay a walk
+# a bus turns only at a stop. From a stop you follow a line to the next stop: where two lines cross at a plain corner each keeps straight on, and nowhere does a line fork at a plain corner. Where one did, stretches come off until it does not, the stretch with nothing carrying straight on across the corner going first. A corner that cannot be thinned without cutting stops off becomes a stop, or the stop one walk away moves to it
 blue=collections.defaultdict(set)
 for e in bus:
     for x,y in zip(via[e],via[e][1:]): blue[x].add(y); blue[y].add(x)
-added=0
-for s0 in sorted(bstops):
-    prev={s0:None}; q=[s0]
+def turn(j,a,b):   # -1 straight on, +1 straight back
+    ax,ay,bx,by=P[a][0]-P[j][0],P[a][1]-P[j][1],P[b][0]-P[j][0],P[b][1]-P[j][1]
+    return (ax*bx+ay*by)/((math.hypot(ax,ay)*math.hypot(bx,by)) or 1)
+def across(g,j,a):
+    # the way on from corner j, having come in from a: the other arm of a plain corner on one line, or straight over a clean crossing of two. None where the line forks
+    o=[n for n in g[j] if n!=a]
+    if len(o)==1: return o[0]
+    if len(o)==3:
+        b=min(o,key=lambda n:turn(j,a,n)); c,d=[n for n in o if n!=b]
+        if turn(j,a,b)<-0.8 and turn(j,c,d)<-0.8: return b
+    return None
+def chain(g,st,a,b):
+    p=[a,b]
+    while p[-1] not in st:
+        n=across(g,p[-1],p[-2])
+        if n is None or n in p: break
+        p.append(n)
+    return p
+def forks(g,st): return [n for n in g if n not in st and len(g[n])>=3 and any(across(g,n,a) is None for a in g[n])]
+def cut(g,st,p):
+    # take a stretch off. A stub left hanging goes too, and so does an ordinary stop left as the end of a line: it goes back to being a plain corner (never a trolley stop or a campus gate)
+    g={k:set(v) for k,v in g.items()}; st=set(st)
+    for x,y in zip(p,p[1:]): g[x].discard(y); g[y].discard(x)
+    while True:
+        d=[n for n in g if len(g[n])==1 and (n not in st or n not in keepers)]
+        if not d: break
+        for n in d:
+            st.discard(n)
+            for m in list(g[n]): g[n].discard(m); g[m].discard(n)
+    for n in [n for n in st if not g[n] and n not in keepers]: st.discard(n)
+    return g,st
+def trace(g,st):
+    out=[]
+    for s0 in sorted(st):
+        for n in sorted(g[s0]):
+            p=chain(g,st,s0,n)
+            if p[-1] in st and p[-1]!=s0: out.append(p)
+    return out
+def sound(g,st,ends_ok=()):
+    if any(len(g[b])<2 for b in st if b not in ends_ok): return False
+    hub=st|set(forks(g,st)); seen=set(); q=[next(iter(st))]
     while q:
-        x=q.pop(0)
-        for y in sorted(blue[x]):
-            if y in prev: continue
-            prev[y]=x
-            if y in bstops:
-                k=(min(s0,y),max(s0,y))
-                if k in bus or (s0,y) in FOOT: continue
-                if k in trolley: print('no bus ride added beside the trolley',names[s0],'-',names[y]); continue
-                p=[y]
-                while prev[p[-1]] is not None: p.append(prev[p[-1]])
-                p=p[::-1]; bus.add(k); via[k]=p if s0<y else p[::-1]; added+=1
-            else: q.append(y)
-print('bus rides added so every meeting of lines can be turned at',added)
+        x=q.pop()
+        if x in seen: continue
+        seen.add(x); q+=[chain(g,hub,x,n)[-1] for n in g[x]]
+    if not st<=seen: return False
+    for b in st:   # each stop still has two different stops to ride to, as far as the lines already settled show
+        ends=[chain(g,hub,b,n)[-1] for n in g[b]]
+        if b not in ends_ok and not any(e in hub and e not in st for e in ends) and len(set(e for e in ends if e in st)-{b})<2: return False
+    return True
+blue={k:set(v) for k,v in blue.items()}; busend=set()
+assert sound(blue,bstops)
+while True:
+    js=forks(blue,bstops)
+    if not js: break
+    best=None
+    for j in js:
+        for a in blue[j]:
+            g2,st2=cut(blue,bstops,chain(blue,bstops|set(js),j,a))
+            if not sound(g2,st2): continue
+            k=(len(bstops)-len(st2),sum(1 for b in st2 if len(g2[b])==2 and len(blue[b])>2),min(turn(j,a,b) for b in blue[j] if b!=a)<-0.8,len(forks(g2,st2)))   # fewest stops lost; then leave stops their spare lines, so a later trim still has room; then keep what runs straight on
+            if best is None or k<best[0]: best=(k,j,a,g2,st2)
+    ok=[n for n in js if not any((n,b) in FOOT for b in bstops)]
+    if best and best[0][0]==0:
+        _,j,a,blue,bstops=best; print('bus line trimmed at',names[j],'towards',names[a]); continue
+    if ok:
+        j=max(ok,key=lambda n:len(blue[n])); bstops.add(j); print('corner made a bus stop, nothing could be trimmed there:',names[j]); continue
+    mv=None
+    for j in sorted(js,key=lambda n:-len(blue[n])):
+        nb=[b for b in bstops if (j,b) in FOOT]
+        if any(b in keepers for b in nb): continue
+        st2=(bstops-set(nb))|{j}
+        if sound(blue,st2): mv=(j,nb,st2); break
+    if mv: j,nb,bstops=mv; print('bus stop moved to where the lines meet:',[names[b] for b in nb],'->',names[j]); continue
+    if not best:
+        # last resort: a bus line may end at a trolley stop, where the trolley carries on
+        for j in js:
+            for a in blue[j]:
+                g2,st2=cut(blue,bstops,chain(blue,bstops|set(js),j,a)); e=tuple(b for b in st2 if b in tstops and len(g2[b])==1)
+                if len(e)==1 and len(st2)==len(bstops) and sound(g2,st2,e) and (best is None or turn(j,a,min(blue[j]-{a},key=lambda b:turn(j,a,b)))>best[0][0]): best=((turn(j,a,min(blue[j]-{a},key=lambda b:turn(j,a,b))),),j,a,g2,st2); busend.update(e)
+        if best: print('a bus line ends at a trolley stop:',[names[b] for b in busend])
+    assert best,[names[n] for n in js]
+    _,j,a,blue,st2=best; print('bus line trimmed at',names[j],'towards',names[a],'and no longer a stop:',[names[n] for n in bstops-st2]); bstops=st2
+# two lines between the same two stops: the longer one goes
+while True:
+    seen={}; dup=None
+    for p in trace(blue,bstops):
+        k=(min(p[0],p[-1]),max(p[0],p[-1]))
+        if k in seen and set(seen[k])!=set(p): dup=max(seen[k],p,key=plen); break
+        seen[k]=p
+    if not dup: break
+    g2,st2=cut(blue,bstops,dup)
+    if not sound(g2,st2,busend):
+        assert 0,'two lines'
+        print('two lines left between',names[dup[0]],'and',names[dup[-1]]); break
+    blue,bstops=g2,st2; print('second line taken off between',names[dup[0]],'and',names[dup[-1]])
+# the bus keeps its own record of the way each ride goes: a bus and a trolley may run between the same two stops by different roads
+bus=set(); bvia={}
+for p in trace(blue,bstops):
+    k=(min(p[0],p[-1]),max(p[0],p[-1])); assert (p[0],p[-1]) not in FOOT,[names[n] for n in p]
+    bus.add(k); bvia[k]=p if p[0]<p[-1] else p[::-1]
+assert all(sum(1 for e in bus if b in e)>=2 for b in bstops-busend),[names[b] for b in bstops if sum(1 for e in bus if b in e)<2]
+print('longest bus rides',sorted(round(plen(bvia[e])) for e in bus)[-5:])
 print('bus parts after the last pass',[len(c) for c in comps({n for e in bus for n in e},bus)],'furthest corner from a bus',max(fsteps(i) for i in range(len(P))),'walks')
 print('trolley stops',len(tstops),'edges',len(trolley),'parts',[len(c) for c in comps(tstops,trolley)])
 print('bus stops',len(bstops),'edges',len(bus),'parts',[len(c) for c in comps(bstops,bus)])
@@ -631,7 +717,7 @@ for ti,e in enumerate(x for x in els if x['type']=='relation'):
 for t in towns: t['fill']=[]
 for a_,ti,f in sorted(fills,reverse=True): towns[ti]['fill'].append(f)
 out={'box':list(big),'nodes':[[round(cl[i].get('sx',P[i][0])),round(cl[i].get('sy',P[i][1])),names[i]] for i in range(N)],'place':{str(i):k for k,i in lmn.items()},
- 'foot':foot,'geo':[[round(v) for p in simp(geo[e][1],5) for v in p] if e in geo else [] for e in foot],'bus':sorted(bus),'trolley':sorted(trolley),'via':{k:[via.get(e,list(e)) for e in sorted(net)] for k,net in (('bus',bus),('trolley',trolley))},'creek':sorted(boat),'landings':land,
+ 'foot':foot,'geo':[[round(v) for p in simp(geo[e][1],5) for v in p] if e in geo else [] for e in foot],'bus':sorted(bus),'trolley':sorted(trolley),'via':{k:[(bvia if k=='bus' else via).get(e,list(e)) for e in sorted(net)] for k,net in (('bus',bus),('trolley',trolley))},'creek':sorted(boat),'landings':land,
  'streets':streets,'water':[flat(simp(r,4)) for r in clip(creek)],'rail':[flat(simp(r,6)) for pts in rail for r in clip(pts)],'towns':towns,'land':lands,'kinds':ORDER}
 s='// York street geometry: (c) OpenStreetMap contributors, ODbL. Built by a script from an Overpass extract; coordinates are metres east and south of Continental Square.\nconst RoseMap = '+json.dumps(out,separators=(',',':'))+';\nif (typeof module !== "undefined") module.exports = RoseMap;\n'
 open(OUT,'w').write(s); print('map.js',len(s)//1024,'KB','towns',[(t['name'],len(t['fill'])) for t in towns],'land',collections.Counter(ORDER[l[0]] for l in lands))

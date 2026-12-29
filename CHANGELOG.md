@@ -2,6 +2,14 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.20.0 (29 December 2026)
+
+- A bus turns only at a stop. Blue lines no longer fork at a plain spot: from a stop you follow one line to the next stop, and where two lines cross at a plain spot each keeps straight on. The rides that wound through several junctions (95 to 102, 102 to 49) are gone.
+- To get there, stretches of line came off wherever lines met at a plain spot. 47 bus stops (was 52) and 49 rides (was 134); most stops have two rides, a few three. Two stops moved one walk to where their lines meet. One bus line ends at a trolley stop (Hartley and Pennsylvania).
+- A bus and a trolley may now run between the same two stops by different roads.
+- The test checks that no blue line forks at a plain spot and that no bus turns at a crossing.
+- Balance, not yet retuned: with far fewer rides the detectives are slower. The computer White Rose escapes about 66% against three detectives, 50% against four and 35% against five; about 41% and 25% against the sharp four and five.
+
 ## 1.19.5 (28 December 2026)
 
 - Bus and trolley lines turn a corner cleanly. Where a line changed from one side of its road to the other at a turn, it used to overshoot and leave a small hook; now the two stretches meet in one square corner.
