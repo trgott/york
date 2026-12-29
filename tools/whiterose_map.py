@@ -524,14 +524,16 @@ def lay(stops):
                 if nd<best.get(v,1e18): best[v]=nd; pv[v]=u; heapq.heappush(h,(nd,v))
         return out
     # the trolley stops and campus gates get their two lines first, and may reach a little further for them: they cannot stop being stops
-    for need in (True,False):
+    # then the junctions: once the direct lines are down, a stop with room takes another line to a stop a little less directly placed, up to five in all, as long as the ride is still three walks or fewer
+    for need in (True,False,None):
         while True:
             cand=[]
             for a in sorted(stops):
-                if deg[a]>=CAP or (need and not (a in keepers and deg[a]<2)): continue
+                cap=CAP+1 if need is None else CAP
+                if deg[a]>=cap or (need and not (a in keepers and deg[a]<2)): continue
                 for b,(dd,p) in reach(a,1700 if need else MAXRIDE).items():
                     k=(min(a,b),max(a,b))
-                    if (not need and b<a) or deg[b]>=CAP or k in rides or (a,b) in FOOT or len(p)<3 or dd>(2 if need else 1.5)*dist(a,b)+150: continue
+                    if (not need and b<a) or deg[b]>=cap or k in rides or (a,b) in FOOT or len(p)<3 or (need is None and len(p)>4) or dd>(2 if need else 2.6 if need is None else 1.5)*dist(a,b)+150: continue
                     cand.append((dd,k,p if a<b else p[::-1]))
             if not cand: break
             dd,k,p=min(cand); rides[k]=p; used.update(p[1:-1]); deg[k[0]]+=1; deg[k[1]]+=1
@@ -558,6 +560,38 @@ while len(bstops)<MORE:
     r2,d2=lay(bstops|{n})
     if all(d2[b]>=2 for b in bstops|{n}) and len(comps(bstops|{n},set(r2)))==1: bstops.add(n); rides,deg=r2,d2; print('bus stop added',names[n],'lines',d2[n])
     else: no.add(n)
+# junctions: stops are nudged, added and taken away for as long as that leaves more of them with three lines or four. A stop one corner over often sits where four roads meet and its lines no longer get in each other's way. Trolley stops and campus gates stay where they are, every stop keeps two lines, the lines stay in one piece, and nowhere ends up more than two walks from a bus
+import random
+fg=collections.defaultdict(list)
+for x,y in foot: fg[x].append(y); fg[y].append(x)
+def covered(st):
+    dd={b:0 for b in st}; q=list(st)
+    for u in q:
+        for v in fg[u]:
+            if v not in dd: dd[v]=dd[u]+1; q.append(v)
+    return max(dd.values())<=2 and len(dd)==len(P)
+def worth(st):
+    r,d=lay(st)
+    if any(d[b]<2 for b in st) or len(comps(st,set(r)))!=1 or not covered(st): return None
+    return (sum(min(d[b],4)-2 for b in st)+0.1*len(r),r,d)
+rng=random.Random(int(os.environ.get('SEED','4'))); cur=worth(bstops); assert cur
+for sweep in range(int(os.environ.get('SWEEPS','3'))):
+    moved=0
+    for b in rng.sample(sorted(bstops),len(bstops)):
+        if b in keepers or b not in bstops: continue
+        tries=[(bstops-{b})|{n} for n in sg[b] if n not in bstops and not any((n,o) in FOOT for o in bstops-{b})]+[bstops-{b}]
+        best=None
+        for st in tries:
+            w=worth(st)
+            if w and w[0]>cur[0]+1e-9 and (best is None or w[0]>best[0][0]): best=(w,st)
+        if best: cur,bstops=best; moved+=1
+    for n in rng.sample(sorted(sg),len(sg)):
+        if len(bstops)>=MORE+2 or n in bstops or any((n,o) in FOOT for o in bstops): continue
+        w=worth(bstops|{n})
+        if w and w[0]>cur[0]+1e-9: cur=w; bstops=bstops|{n}; moved+=1
+    print('junction sweep',sweep,'changes',moved,'score',round(cur[0],1),'stops',len(bstops))
+    if not moved: break
+_,rides,deg=cur
 bus=set(rides); bvia=dict(rides)
 print('walks per bus ride',sorted(collections.Counter(len(p)-1 for p in rides.values()).items()))
 print('bus lines laid',len(bus),'stops',len(bstops),'rides per stop',sorted(collections.Counter(deg[b] for b in bstops).items()),'ends',[names[b] for b in bstops if deg[b]<2])

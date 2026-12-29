@@ -4,9 +4,10 @@ The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the build
 
 ## 1.21.0 (29 December 2026)
 
-- Shorter bus hops. More stops went in, each two walks from the stops around it, so a bus ride now takes you two or three spots along and never further: 52 rides of two walks and 22 of three. Before, some ran four.
-- 58 bus stops (was 46) and 74 rides (was 60). Every stop still has two, three or four rides, no stop is next door to another on a ride, and blue lines still meet only at stops.
-- Balance: the computer White Rose escapes about 52% against three detectives, 34% against four and 23% against five; about 26% and 13% against the sharp four and five.
+- Shorter bus hops. More stops went in, each two walks from the stops around it, so a bus ride now takes you two or three spots along and never further: 62 rides of two walks and 21 of three. Before, some ran four.
+- More junctions. Stops were shifted a corner over to where roads cross, so their lines stop getting in each other's way: 39 stops now have three lines or more (was 25), and 12 of those have four or five (was 3).
+- 57 bus stops (was 46) and 83 rides (was 60). Every stop has at least two rides, no ride is shorter than two walks, and blue lines still meet only at stops.
+- Balance: the computer White Rose escapes about 49% against three detectives, 31% against four and 19% against five; about 23% and 10% against the sharp four and five.
 
 ## 1.20.0 (29 December 2026)
 
