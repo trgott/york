@@ -4,11 +4,11 @@ The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the build
 
 ## 1.20.0 (29 December 2026)
 
-- A bus turns only at a stop. Blue lines no longer fork at a plain spot: from a stop you follow one line to the next stop, and where two lines cross at a plain spot each keeps straight on. The rides that wound through several junctions (95 to 102, 102 to 49) are gone.
-- To get there, stretches of line came off wherever lines met at a plain spot. 47 bus stops (was 52) and 49 rides (was 134); most stops have two rides, a few three. Two stops moved one walk to where their lines meet. One bus line ends at a trolley stop (Hartley and Pennsylvania).
-- A bus and a trolley may now run between the same two stops by different roads.
-- The test checks that no blue line forks at a plain spot and that no bus turns at a crossing.
-- Balance, not yet retuned: with far fewer rides the detectives are slower. The computer White Rose escapes about 66% against three detectives, 50% against four and 35% against five; about 41% and 25% against the sharp four and five.
+- The bus lines are laid out afresh, as on a board: every blue line runs from one stop to another and touches no other line on the way. Lines never meet, fork or cross at a plain spot, so each line you see leaving a stop is a ride you can take, and there is nothing else to work out. The rides that wound through several junctions (95 to 102, 102 to 49) are gone.
+- 46 bus stops (was 52) and 60 rides (was 134). Every stop has two, three or four rides. Six stops that fewer than two lines could reach went back to plain spots. No part of town is more than two walks from a bus.
+- A bus and a trolley may run between the same two stops by different roads.
+- The test checks that no plain spot is on two bus lines.
+- Balance: the computer White Rose escapes about 53% against three detectives, 36% against four and 22% against five; about 25% and 12% against the sharp four and five.
 
 ## 1.19.5 (28 December 2026)
 

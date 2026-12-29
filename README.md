@@ -12,7 +12,7 @@ Created by Gottsch Digital LLC. Version 1.20.0. © 2026 Gottsch Digital LLC. All
 ## Rules
 
 - 185 numbered spots on York's real street map. Every chase starts with a shuffle: you and each detective draw a random starting spot.
-- The three ways about nest, as on a board: all 185 spots can be walked, 47 are also bus stops, and 12 of those are also trolley stops, on lines along Market, George and Carlisle Avenue with a few stretches round the edge of town. Every line is drawn along its real road, and no bus line stops dead, unless at a trolley stop. A bus turns only at a stop: blue lines never fork at a plain spot, and where two cross each keeps straight on. A bus ride always takes you at least two walks along, and a trolley ride further still.
+- The three ways about nest, as on a board: all 185 spots can be walked, 46 are also bus stops, and 12 of those are also trolley stops, on lines along Market, George and Carlisle Avenue with a few stretches round the edge of town. Every line is drawn along its real road, and no bus line stops dead. Every blue line runs from one stop to another and touches no other line on the way, so lines only ever meet at a stop. A bus ride always takes you at least two walks along, and a trolley ride further still.
 - Three ways about, each costing a pass: **foot** (white) to the next spot, **bus** (blue) along the main streets, **trolley** (red) between a few stops far apart. Each spot is a pie with a slice for every way out of it.
 - Each detective starts with 10 foot, 8 bus and 4 trolley passes. You start with 4, 3 and 3, and are handed every pass a detective spends.
 - The detectives learn how you travelled each move, and on moves 3, 8, 13, 18 and 24 somebody spots you and rings the newspaper's tip line, so they learn exactly where you are.
@@ -39,6 +39,6 @@ The rose facts were checked against Pennsylvania historical markers, the York Co
 
 - `python3 tools/whiterose_map.py` rebuilds `map.js` from the OpenStreetMap extracts in `tools/data/` (streets, the two campuses, Farquhar Park, and the parks, grounds and water drawn in colour; fetched from the Overpass API, © OpenStreetMap contributors, ODbL).
 - `node tools/test.js` plays 1,800 whole games and fails if a draw or a move ever breaks a rule, or the board has a dead end, an unreachable spot or a bus line that just ends. Run it after any change to the rules or the map.
-- `node tools/sim.js` measures the balance: how often the computer White Rose escapes the computer detectives. It stands at about 66% against three, 50% against four and 35% against five. When a person plays the White Rose, four and five detectives think a move ahead; against those the computer White Rose escapes about 41% and 25%.
+- `node tools/sim.js` measures the balance: how often the computer White Rose escapes the computer detectives. It stands at about 53% against three, 36% against four and 22% against five. When a person plays the White Rose, four and five detectives think a move ahead; against those the computer White Rose escapes about 25% and 12%.
 
 The earlier builder game, York, is in the git history at tag `v1.4.1`.
