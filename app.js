@@ -61,7 +61,7 @@ const App = (() => {
   const PIE = { foot: '#ffffff', bus: '#2c6ce0', trolley: '#e04838', creek: '#3a2c48' }, landOrder = M.landings.slice().sort((a, b) => PIER[a] - PIER[b]), boatLane = creekLine.slice(PIER[landOrder[0]], PIER[landOrder[landOrder.length - 1]] + 2);
   // every connection follows its real road. FOOTP: the road's shape for each walk; a bus or trolley ride is the walks it passes along, end to end
   // a spot stands on one of the corners it was merged from, and a road's shape may start at another of them: where the line would set off the wrong way and come back, drop the points that make it do so
-  const back = (p, i) => { const ux = p[i] - p[i - 2], uy = p[i + 1] - p[i - 1], wx = p[i + 2] - p[i], wy = p[i + 3] - p[i + 1]; return (ux * wx + uy * wy) / ((Math.hypot(ux, uy) * Math.hypot(wx, wy)) || 1) < -0.5; };
+  const back = (p, i) => { const ux = p[i] - p[i - 2], uy = p[i + 1] - p[i - 1], wx = p[i + 2] - p[i], wy = p[i + 3] - p[i + 1]; return (ux * wx + uy * wy) / ((Math.hypot(ux, uy) * Math.hypot(wx, wy)) || 1) < -0.35; };
   const trim = p => { p = p.slice(); while (p.length > 4 && back(p, 2)) p.splice(2, 2); while (p.length > 4 && back(p, p.length - 4)) p.splice(p.length - 4, 2); return p; };
   const FOOTP = {}; Rose.E.foot.forEach(([a, b], k) => { const p = trim([N[a].x, N[a].y, ...(M.geo ? M.geo[k] : []), N[b].x, N[b].y]), r = []; for (let i = p.length - 2; i >= 0; i -= 2) r.push(p[i], p[i + 1]); FOOTP[a + '|' + b] = p; FOOTP[b + '|' + a] = r; });
   // a ride's line, leg by leg along the roads. A spot it only passes stands in the middle of the corners it was merged from, so going to its centre can mean driving out and turning round: where the way in and the way out nearly meet, the line cuts straight across

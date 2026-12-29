@@ -496,6 +496,10 @@ for e in [e for e in bus if CC in e]: bus.discard(e)
 AP,BP=at(-2863,845,'Adams and Philadelphia'),at(-1913,132,'Belvidere and Pennsylvania')
 ride(trolley,[AC,AP,MA,at(-2682,992,'Market and Highland'),at(-2022,826,'Market and Dewey'),at(-1891,774,'Market and Richland'),at(-1530,628,'Market and Belvidere')]); ride(trolley,[AC,CC,at(-2214,-79,'Belvidere and Texas'),BP,at(-1633,-271,'Hartley and Pennsylvania')])
 ride(bus,[AC,AP,MA]); ride(bus,[AC,CC,at(-2104,403,'Carlisle and Pennsylvania'),BP])
+# the trolley's south-west side closes the loop round the south of town: from George and Country Club through York College to Grantley and Jackson, and on by Kings Mill Road, Richland Avenue and Belvidere to Market Street. The stop is at Grantley and Jackson and not a corner further on at Kings Mill and Richland, where only one bus line could reach it
+GJ2=at(-707,1522,'Grantley and Jackson')
+ride(trolley,[at(616,1765,'George and Country Club'),at(171,1779,'York College'),at(-280,1946,'York College'),at(-618,1716,'Grantley and Springettsbury'),GJ2])
+ride(trolley,[GJ2,at(-1211,1894,'Kings Mill and Richland'),at(-1705,1236,'College and Richland'),at(-1767,1081,'Princess and Richland'),at(-1371,921,'Belvidere and Princess'),at(-1432,769,'Belvidere and King'),at(-1495,614,'Market and Belvidere')])
 tstops={n for e in trolley for n in e}
 bstops={n for e in bus for n in e}|tstops
 # the bus lines, laid out as on a board: every blue line runs from one stop to another and touches nothing on the way. No plain corner is on two lines, so lines never meet, fork or cross except at a stop, and what you see leaving a stop is exactly where its buses go. The stops are the ones chosen above; the lines are drawn afresh between stops that are near each other, shortest first, each along roads no other line uses

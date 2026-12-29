@@ -8,7 +8,8 @@ The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the build
 - 46 bus stops (was 52) and 60 rides (was 134). Every stop has two, three or four rides. Six stops that fewer than two lines could reach went back to plain spots. No part of town is more than two walks from a bus.
 - A bus and a trolley may run between the same two stops by different roads.
 - The test checks that no plain spot is on two bus lines.
-- Balance: the computer White Rose escapes about 53% against three detectives, 36% against four and 22% against five; about 25% and 12% against the sharp four and five.
+- The trolley closes its loop round the south-west: from George and Country Club (148) through York College to Grantley and Jackson (33), and on by Richland Avenue and Belvidere to Market and Belvidere (27). 33 is the thirteenth trolley stop.
+- Balance: the computer White Rose escapes about 51% against three detectives, 31% against four and 18% against five; about 24% and 11% against the sharp four and five.
 
 ## 1.19.5 (28 December 2026)
 
