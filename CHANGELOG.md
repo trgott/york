@@ -2,6 +2,12 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.21.0 (29 December 2026)
+
+- Shorter bus hops. More stops went in, each two walks from the stops around it, so a bus ride now takes you two or three spots along and never further: 52 rides of two walks and 22 of three. Before, some ran four.
+- 58 bus stops (was 46) and 74 rides (was 60). Every stop still has two, three or four rides, no stop is next door to another on a ride, and blue lines still meet only at stops.
+- Balance: the computer White Rose escapes about 52% against three detectives, 34% against four and 23% against five; about 26% and 13% against the sharp four and five.
+
 ## 1.20.0 (29 December 2026)
 
 - The bus lines are laid out afresh, as on a board: every blue line runs from one stop to another and touches no other line on the way. Lines never meet, fork or cross at a plain spot, so each line you see leaving a stop is a ride you can take, and there is nothing else to work out. The rides that wound through several junctions (95 to 102, 102 to 49) are gone.

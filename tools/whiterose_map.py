@@ -541,7 +541,25 @@ while True:
     weak=[b for b in bstops if deg[b]<2 and b not in keepers]
     if not weak: break
     b=min(weak,key=lambda n:(deg[n],n)); bstops.discard(b); print('no longer a bus stop, fewer than two lines could reach it:',names[b])
+# shorter hops: a bus ride should take you two or three spots along, not four or five. So more stops go in, each at a plain corner two walks from the stops around it (never next door to one: a ride is still at least two walks), most useful first, for as long as every stop keeps its two lines. A ride of four walks gets a stop in its middle
+def hops(a,lim=2):
+    dd={a:0}; q=[a]
+    for u in q:
+        if dd[u]<lim:
+            for v in sg[u]:
+                if v not in dd: dd[v]=dd[u]+1; q.append(v)
+    return dd
+MORE=int(os.environ.get('MORE','62')); no=set()
+while len(bstops)<MORE:
+    mid=[p[2] for p in rides.values() if len(p)==5 and p[2] not in no and not any((p[2],b) in FOOT for b in bstops)]
+    cands=mid or [n for n in sg if n not in bstops and n not in no and not any((n,b) in FOOT for b in bstops)]
+    if not cands: break
+    n=cands[0] if mid else max(cands,key=lambda n:(sum(1 for b in hops(n) if b in bstops),-n))
+    r2,d2=lay(bstops|{n})
+    if all(d2[b]>=2 for b in bstops|{n}) and len(comps(bstops|{n},set(r2)))==1: bstops.add(n); rides,deg=r2,d2; print('bus stop added',names[n],'lines',d2[n])
+    else: no.add(n)
 bus=set(rides); bvia=dict(rides)
+print('walks per bus ride',sorted(collections.Counter(len(p)-1 for p in rides.values()).items()))
 print('bus lines laid',len(bus),'stops',len(bstops),'rides per stop',sorted(collections.Counter(deg[b] for b in bstops).items()),'ends',[names[b] for b in bstops if deg[b]<2])
 print('longest bus rides',sorted(round(plen(bvia[e])) for e in bus)[-5:])
 print('bus parts after the last pass',[len(c) for c in comps({n for e in bus for n in e},bus)],'furthest corner from a bus',max(fsteps(i) for i in range(len(P))),'walks')
