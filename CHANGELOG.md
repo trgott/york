@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.21.1 (29 December 2026)
+
+- Playing the detectives, it is plain whose move it is: the move box says "D3 to move" (in the small box too), and the other detectives fade back on the board until their turn.
+
 ## 1.21.0 (29 December 2026)
 
 - Shorter bus hops. More stops went in, each two walks from the stops around it, so a bus ride now takes you two or three spots along and never further: 62 rides of two walks and 21 of three. Before, some ran four.
