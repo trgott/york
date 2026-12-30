@@ -2,7 +2,7 @@
 
 A hidden-movement chase across present-day York, Pennsylvania. For years somebody has left white roses on York's doorsteps and nobody knows who. A Lancaster newspaper, the Red Rose Courier, has bet that it can unmask the White Rose before midnight, and has hired the Thorn Detective Agency to land on her spot. If she lasts 24 moves, York wins the bet. You can play either side; the computer plays the other.
 
-Created by Gottsch Digital LLC. Version 1.21.1. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
+Created by Gottsch Digital LLC. Version 1.21.2. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
 
 ## Two ways to play
 
@@ -16,7 +16,7 @@ Created by Gottsch Digital LLC. Version 1.21.1. © 2026 Gottsch Digital LLC. All
 - Three ways about, each costing a pass: **foot** (white) to the next spot, **bus** (blue) along the main streets, **trolley** (red) between a few stops far apart. Each spot is a pie with a slice for every way out of it.
 - Each detective starts with 10 foot, 8 bus and 4 trolley passes. You start with 4, 3 and 3, and are handed every pass a detective spends.
 - The detectives learn how you travelled each move, and on moves 3, 8, 13, 18 and 24 somebody spots you and rings the newspaper's tip line, so they learn exactly where you are.
-- **Dark moves**, one for each detective, hide how you travelled and are the only way onto the kayak on the Codorus Creek, between five landings, where no detective can follow.
+- **Dark moves**, one for each detective, hide how you travelled and are the only way onto the kayak on the Codorus Creek, between four landings, where no detective can follow.
 - **Double moves**, two a night: two moves before the detectives get one.
 - When a chase ends you can look back over it move by move, with the White Rose's whole route shown.
 - Roses (an option, on by default): leaving a white rose at a gold flag gives your position away but earns one more dark move, and tells a true fact about York. Switch roses off on the setup screen for a pure chase.

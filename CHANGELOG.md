@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.21.2 (30 December 2026)
+
+- The kayak is worth its dark move. There are four landings, not five, and three long rows of about 900 to 1,000 metres down the creek: 30 to 58, 58 to 131, 131 to 102. Each row lands you four or five moves away by land. Before, two of the rows were barely 330 metres, and one (56 to 154) was matched by a single bus ride.
+
 ## 1.21.1 (29 December 2026)
 
 - Playing the detectives, it is plain whose move it is: the move box says "D3 to move" (in the small box too), and the other detectives fade back on the board until their turn.

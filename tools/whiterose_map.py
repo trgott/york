@@ -627,8 +627,29 @@ def nearest_on(p):
     return b
 land=sorted([(nearest_on(P[i])[1],i) for i in range(N) if nearest_on(P[i])[0]<230])
 land=[i for _,i in land]
-# only a handful of landings, spread evenly down the creek, each a long row from the next
-land=[land[round(k*(len(land)-1)/4)] for k in range(5)]; boat=set()
+# only a handful of landings, and each row has to be worth a dark move: the next landing is a long way down the creek and at least four moves off by land, so the boat is never matched by one bus ride or a short walk. Of all the ways to pick them, the one whose shortest row is longest wins
+arc=[0]
+for p,q in zip(creek,creek[1:]): arc.append(arc[-1]+math.hypot(q[0]-p[0],q[1]-p[1]))
+at_={i:arc[nearest_on(P[i])[1]] for i in land}
+lg=collections.defaultdict(set)
+for x,y in list(foot)+list(bus)+list(trolley): lg[x].add(y); lg[y].add(x)
+def moves_(a):
+    dd={a:0}; q=[a]
+    for u in q:
+        for v in lg[u]:
+            if v not in dd: dd[v]=dd[u]+1; q.append(v)
+    return dd
+LM={i:moves_(i) for i in land}
+best=None
+for n in (4,):   # four landings, three long rows: with five the rows came out half as long
+    for c in itertools.combinations(land,n):
+        gaps=[at_[b]-at_[a] for a,b in zip(c,c[1:])]; mv=[LM[a][b] for a,b in zip(c,c[1:])]
+        if min(mv)<4 or min(gaps)<500: continue
+        k=(n,min(gaps),at_[c[-1]]-at_[c[0]])
+        if best is None or k>best[0]: best=(k,c)
+    if best: break
+assert best,'no set of landings is far enough apart'
+land=list(best[1]); boat=set(); print('landings',[(names[i],round(at_[i])) for i in land],'moves by land between them',[LM[a][b] for a,b in zip(land,land[1:])])
 for a,b in zip(land,land[1:]): boat.add((min(a,b),max(a,b)))
 boat={e for e in boat if e[0]!=e[1]}
 print('landings',len(land),'boat',len(boat))
