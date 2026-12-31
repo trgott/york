@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.21.4 (31 December 2026)
+
+- The purple haze no longer goes missing. It was hidden whenever only one spot was left, which is on every move she is seen and, worse, whenever the detectives' moves had ruled out every spot but one. Now the halo shows on that one spot too.
+
 ## 1.21.3 (30 December 2026)
 
 - A detective who can move must move. The computer's detectives used to be allowed to stand still when they judged it best, for instance on a trolley stop with no trolley passes left. Now one stands still only when no pass she holds leads to a free spot.

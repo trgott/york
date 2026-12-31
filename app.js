@@ -138,8 +138,8 @@ const App = (() => {
     for (const [a, b] of Rose.E.trolley) { const p = RIDE['trolley' + a + '|' + b]; route(p, -4.5 * r, 6.5 * r, INK); route(p, -4.5 * r, 4.5 * r, PIE.trolley); }
     for (const [name, x, y] of [['WEST YORK', -2450, 900], ['NORTH YORK', 150, -2250], ['SPRING GARDEN', 1900, 1500], ['WEST MANCHESTER', -2500, -1500], ['SPRINGETTSBURY', 2500, -1500], ['YORK', 0, -330]]) text(name, X(x), Y(y), (close ? 22 : 16) * r, 'rgba(90,60,40,.55)', null);
     if (!g || $('hud').hidden) return;
-    // where the detectives think she may be
-    if (haze && g.maybe.length > 1) for (const n of g.maybe) dot(N[n].x, N[n].y, 25 * r, 'rgba(138,122,176,.5)', 'rgba(90,70,140,.8)', 1.5 * r);
+    // where the detectives think she may be, down to a single spot: that is when the halo matters most
+    if (haze && !g.over) for (const n of g.maybe) dot(N[n].x, N[n].y, 25 * r, 'rgba(138,122,176,.5)', 'rgba(90,70,140,.8)', 1.5 * r);
     // every spot: a number in the middle, and round it a pie with one slice for each way you can leave it
     const R0 = 8 * r, R1 = 14 * r;
     // one spot, pie and number. Drawn once, and again over the lines of the moves on offer: a blue line lying across a plain spot would make it look like a bus stop, and would hide its number
