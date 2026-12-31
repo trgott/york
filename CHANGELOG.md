@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.21.6 (31 December 2026)
+
+- If two walks meet on the board, you can turn from one to the other. Where a spot stands for two corners a short way apart, walks coming in by the far corner met there on the board without being joined: 84 and 8 both ran to the corner west of 24, but you could not walk from 84 to 8. There were 26 such pairs, and each now has a walk of its own along the roads through that corner. The bus lines are laid again on the new walks: 57 stops, 81 rides.
+
 ## 1.21.5 (31 December 2026)
 
 - No blue line runs past a stop any more. A spot can stand for two corners a short way apart, and two bus lines coming in by the far corner were drawn along the same road for the last stretch, so they looked like one line that skipped the stop: 85 seemed to run straight to 68, when both rides really ended at 24. The bus lines are laid again so that only one line uses each such stretch, and the test now fails if two ever do. Still 57 bus stops; 79 rides.

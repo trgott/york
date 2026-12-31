@@ -196,6 +196,22 @@ while True:
 # ---------- game map ----------
 N=len(cl); P=[(c['x'],c['y']) for c in cl]
 foot=sorted(set((a,b) for a,b,_ in edges))
+# a spot can stand for two corners a short way apart. Walks that reach it by way of the other corner all run down the same road for the last stretch, so on the board they meet at that corner, and it looks as if you can turn there from one to the other. Now you can: spots whose walks meet at such a corner are joined by a walk of their own, along the roads through it
+_dr=[(c.get('sx',c['x']),c.get('sy',c['y'])) for c in cl]; _st=collections.defaultdict(list)
+for e in foot:
+    if e not in geo: continue
+    for n in e:
+        pts=geo[e][1]; o=e[0] if e[1]==n else e[1]
+        if math.hypot(pts[0][0]-_dr[n][0],pts[0][1]-_dr[n][1])<math.hypot(pts[-1][0]-_dr[n][0],pts[-1][1]-_dr[n][1]): pts=pts[::-1]   # now runs from the far spot in to this one
+        if math.hypot(pts[-1][0]-_dr[n][0],pts[-1][1]-_dr[n][1])>60: _st[n].append((o,pts))
+for n,ws in sorted(_st.items()):
+    for i,(a,pa) in enumerate(ws):
+        for b,pb in ws[i+1:]:
+            k=(min(a,b),max(a,b))
+            if math.hypot(pa[-1][0]-pb[-1][0],pa[-1][1]-pb[-1][1])>=25 or k in foot: continue
+            pp=pa+pb[::-1][1:]; pp=pp if a<b else pp[::-1]
+            edges.add((k[0],k[1],'corner')); geo[k]=(sum(math.hypot(q[0]-p[0],q[1]-p[1]) for p,q in zip(pp,pp[1:])),pp); print('walk added round the corner by',sorted(cl[n]['names'])[:2],':',sorted(cl[a]['names'])[:2],'-',sorted(cl[b]['names'])[:2],round(geo[k][0]),'m')
+foot=sorted(set((a,b) for a,b,_ in edges))
 byname=collections.defaultdict(list)
 for a,b,n in edges: byname[n].append((a,b))
 short=lambda n: re.sub(r' (Street|Avenue|Boulevard|Road)$','',n)
