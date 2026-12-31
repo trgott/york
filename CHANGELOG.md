@@ -2,6 +2,12 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.24.1 (31 December 2026)
+
+- No two blue lines share a road, for good. Buses had begun using the new round-the-corner walks, which run along roads other walks use too, so by 58 and 107 two lines lay on top of each other and three seemed to meet at one corner. Buses now keep off those walks, and a new test traces every ride along its roads and fails if any stretch lies on another's.
+- A stop put in by hand never has another stop next door: with 135 a stop, 134 is a plain corner and the stop over the bridge is 133.
+- Now 58 bus stops and 79 rides. The kayak row from 30 to 58 is three moves by land, not four, since a bus now crosses close by. The computer's White Rose escapes about 51% against three, 35% against four and 26% against five.
+
 ## 1.24.0 (31 December 2026)
 
 - Two easier ways over the creek by bus, both put in by hand. A King Street bus runs from Duke Street (155) to Pershing Avenue (154): downtown east of the creek had one way west by bus, through Continental Square and Central Market, and took three rides to cross water a few blocks away; now it takes two. And College and Hartley (135) is a bus stop, so the bank by Bantz Park has a stop at all, with rides to 29, to 37 and over the Penn Street bridge to 133. The rest of the bus lines are fitted round these: 59 stops, 84 rides.

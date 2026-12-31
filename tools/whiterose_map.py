@@ -521,7 +521,7 @@ bstops={n for e in bus for n in e}|tstops
 # the bus lines, laid out as on a board: every blue line runs from one stop to another and touches nothing on the way. No plain corner is on two lines, so lines never meet, fork or cross except at a stop, and what you see leaving a stop is exactly where its buses go. The stops are the ones chosen above; the lines are drawn afresh between stops that are near each other, shortest first, each along roads no other line uses
 sg=collections.defaultdict(list)
 for x,y,n in edges:
-    if n!='park walk': sg[x].append(y); sg[y].append(x)   # a bus may run through the college, as it did, but not through a park
+    if n not in ('park walk','corner'): sg[x].append(y); sg[y].append(x)   # a bus may run through the college, as it did, but not through a park
 MAXRIDE,CAP=1250,4
 # a spot can stand for two corners a short way apart, and then some of its walks arrive by way of the other corner: drawn, they share the last stretch into the spot. Two blue lines must never share that stretch, or they read as one line that runs straight past the stop. So each such walk is tagged with the corner it comes in by, and only one line may use each
 STUB={}; DR=[(cl[i].get('sx',P[i][0]),cl[i].get('sy',P[i][1])) for i in range(N)]   # where each spot is drawn
@@ -579,6 +579,7 @@ def lay(stops):
 FORCED=[[at(227,104,'Duke and King'),at(63,169,'George and King'),at(-108,237,'Beaver and King'),at(-273,302,'King and Pershing')]]
 assert all((a_,b_) in FOOT for p in FORCED for a_,b_ in zip(p,p[1:]))
 HAND={at(-885,904,'College and Hartley')}|{n for p in FORCED for n in (p[0],p[-1])}; keepers|=HAND; bstops|=HAND; bstops-={n for p in FORCED for n in p[1:-1]}
+bstops-={n for n in list(bstops) if n not in keepers and any((n,h) in FOOT for h in HAND)}   # no stop next door to one put in by hand
 while True:
     rides,deg=lay(bstops)
     weak=[b for b in bstops if deg[b]<2 and b not in keepers]
@@ -682,11 +683,11 @@ def moves_(a):
     return dd
 LM={i:moves_(i) for i in land}
 best=None
-for n in (4,):   # four landings, three long rows: with five the rows came out half as long
-    for c in itertools.combinations(land,n):
+for need in (4,3):   # four landings, three long rows (with five the rows came out half as long), each four moves off by land if the lines allow it, else three
+    for c in itertools.combinations(land,4):
         gaps=[at_[b]-at_[a] for a,b in zip(c,c[1:])]; mv=[LM[a][b] for a,b in zip(c,c[1:])]
-        if min(mv)<4 or min(gaps)<500: continue
-        k=(n,min(gaps),at_[c[-1]]-at_[c[0]])
+        if min(mv)<need or min(gaps)<500: continue
+        k=(4,min(gaps),at_[c[-1]]-at_[c[0]])
         if best is None or k>best[0]: best=(k,c)
     if best: break
 assert best,'no set of landings is far enough apart'
