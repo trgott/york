@@ -73,9 +73,13 @@ const Rose = (() => {
   // a whole round when the player is the White Rose: she moves, then every detective
   function play(g, m, twice) { const ev = rose(g, m, twice); if (g.over || g.log[g.log.length - 1].twice) return ev; g.tecs.forEach((t, i) => tecGo(g, i, tecAI(g, i), ev)); return finish(g, ev); }
   // the computer's White Rose: keep away from the detectives, keep ways out open, go dark when they are close, and double when one is at her elbow
+  const ROSE = { far: 4, near: 3, seen: 1, back: 4, hide: 0.5 };
   function roseAI(g) {
     const ms = moves(g); if (!ms.length) return null; const left = g.drops.filter(d => !g.done.includes(d)), near0 = Math.min(...g.tecs.map(t => D[t][g.pos]));
-    const sc = m => { const near = Math.min(...g.tecs.map(t => D[t][m.to])), exits = new Set(WAYS.flatMap(k => adj[k][m.to]).filter(n => g.tecs.every(t => D[t][n] > 1))).size, shown = g.cfg.seen.includes(g.turn + 1); if (near <= 1) return -50 + near * 10; return Math.min(near, 4) * 3 + Math.min(exits, 4) * 0.8 - (m.dark ? (m.way === 'creek' ? 0.3 : near <= 2 && !shown ? 0.8 : 3) : 0) + (left.includes(m.to) && near >= 4 ? 0.5 : 0) + g.rnd(); };
+    // she does not dither: going straight back to the spot she just left, or round the same few, costs her, and so does travelling a way that leaves the detectives few spots to search
+    const trail = g.hist.filter(h => h.who === 'rose' || h.who === 'start').map(h => h.pos).slice(-4, -1), shown = g.cfg.seen.includes(g.turn + 1), hid = {};
+    const hide = m => { const k = m.dark ? 'dark' : m.way; if (!(k in hid)) hid[k] = spread(g.maybe, m.dark ? [...WAYS, 'creek'] : [m.way], g).length; return shown ? 0 : Math.min(Math.log2(1 + hid[k]), 5) * W.hide; };
+    const W = g.cfg.rose || ROSE, sc = m => { const near = Math.min(...g.tecs.map(t => D[t][m.to])), exits = new Set(WAYS.flatMap(k => adj[k][m.to]).filter(n => g.tecs.every(t => D[t][n] > 1))).size; if (near <= 1) return -50 + near * 10; return Math.min(near, W.far) * W.near * (shown ? W.seen : 1) + Math.min(exits, 4) * 0.8 - (m.dark ? (m.way === 'creek' ? 0.3 : near <= 2 && !shown ? 0.8 : 3) : 0) + (left.includes(m.to) && near >= 4 ? 0.5 : 0) - (m.to === trail[trail.length - 1] ? W.back : trail.includes(m.to) ? W.back / 2 : 0) + hide(m) + g.rnd(); };
     let best = ms[0], bs = -1e9; for (const m of ms) { const s = sc(m); if (s > bs) { best = m; bs = s; } }   // each move scored once, luck and all
     return { m: best, twice: g.twice > 0 && near0 <= 1 && g.turn < g.cfg.turns - 1 };
   }

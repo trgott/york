@@ -2,6 +2,11 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.23.1 (31 December 2026)
+
+- The computer's White Rose no longer dithers. She used to go straight back to the spot she had just left on about one move in six, shuttling between two or three spots while the detectives closed in. Now doubling back costs her, and she prefers to travel in a way that leaves the detectives more spots to search. She doubles back about half as often, and escapes a little more: about 53% against three detectives, 37% against four, 25% against five.
+- Round a table needs at least two people. With one it was the same as playing alone, so the setup will not let the last-but-one person be handed to the computer, and says why.
+
 ## 1.23.0 (31 December 2026)
 
 - Round a table takes computer players. After choosing how many detectives, a new screen asks who plays: the White Rose and each detective can be a person or the computer, as long as one detective is a person. So people and the computer can hunt a person's White Rose together, or everyone at the table can hunt the computer's. With the computer as the White Rose there is no curtain, and no roses to leave.
