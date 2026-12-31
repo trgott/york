@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.22.0 (31 December 2026)
+
+- Round a table: a new way to play, for two to six people sharing one phone or tablet, with no computer players. The board lies flat and shows what the detectives know, and they move in the open. On her move a curtain asks for the board to be handed to the White Rose; she taps to see her own view and moves, a double move included, and the board hides itself the moment she has moved. Sightings, roses and catches are worked out by the game. The screen is kept awake where the browser allows.
+
 ## 1.21.6 (31 December 2026)
 
 - If two walks meet on the board, you can turn from one to the other. Where a spot stands for two corners a short way apart, walks coming in by the far corner met there on the board without being joined: 84 and 8 both ran to the corner west of 24, but you could not walk from 84 to 8. There were 26 such pairs, and each now has a walk of its own along the roads through that corner. The bus lines are laid again on the new walks: 57 stops, 81 rides.
