@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-v="1.22.1" lang="en">
+<html data-v="1.22.2" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -62,6 +62,18 @@ body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color
   #btns { gap: 4px; } #btns button { font-size: 14px; line-height: 16px; }
   #sheet h1 { font-size: 30px; line-height: 34px; } #credit { font-size: 12px; }
 }
+/* a phone on its side: the screen is wide but short. The boxes keep to the corners as strips that open on a tap, the travel box is a low band along the bottom, and a sheet uses the width, with its choices two abreast */
+@media (max-height: 560px) {
+  .box { padding: 6px 10px; }
+  #hud { left: 6px; top: 6px; width: min(300px, 44vw); max-height: calc(100vh - 12px); overflow: auto; } #hud.mini { padding: 3px 8px; overflow: visible; }
+  #tecs { left: auto; right: 6px; top: 6px; max-width: 54vw; max-height: calc(100vh - 12px); overflow: auto; padding: 3px 8px; } #hud:not(.mini) ~ #tecs { display: block; }
+  #move { left: 50%; right: auto; bottom: 6px; transform: translateX(-50%); width: min(620px, calc(100vw - 12px)); padding: 4px 8px; } #move.mini { left: 6px; right: 6px; margin: 0 auto; transform: none; width: fit-content; max-width: calc(100vw - 12px); }
+  #where, #keys { display: none; } #msg { margin: -4px -8px 4px !important; padding: 4px 8px; line-height: 19px; } #move.mini #msg { margin: -3px -14px 3px !important; }
+  #btns button { line-height: 16px; margin-top: 4px !important; }
+  #sheet { width: min(940px, calc(100vw - 20px)); max-height: calc(100vh - 16px); display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; align-items: stretch; line-height: 20px; }
+  #sheet > :not(button) { grid-column: 1 / -1; } #sheet p { margin: 0 0 6px; } #sheet h1 { font-size: 28px; line-height: 30px; margin: 0 0 4px; } #sheet button { padding: 3px 10px; }
+  #credit { font-size: 12px; }
+}
 kbd { font: inherit; background: #1c1420; color: #fff; padding: 0 5px; }
 </style>
 </head>
@@ -74,9 +86,9 @@ kbd { font: inherit; background: #1c1420; color: #fff; padding: 0 5px; }
 <div id="legend" class="box" hidden><p><i style="background:#fff"></i>White: on foot</p><p><i style="background:#2c6ce0"></i>Blue: bus</p><p><i style="background:#e04838"></i>Red: trolley</p><p><i style="background:#3a2c48"></i>Dark, dotted: kayak (dark move only)</p><p id="lhaze"><i style="background:#8a7ab0"></i>Haze: where the White Rose could be</p></div>
 <div id="credit">Map © OpenStreetMap contributors</div>
 <div id="modal"><div id="sheet" class="box"></div></div>
-<script src="map.js?v=1.22.1"></script>
-<script src="rules.js?v=1.22.1"></script>
-<script src="stats.js?v=1.22.1"></script>
-<script src="app.js?v=1.22.1"></script>
+<script src="map.js?v=1.22.2"></script>
+<script src="rules.js?v=1.22.2"></script>
+<script src="stats.js?v=1.22.2"></script>
+<script src="app.js?v=1.22.2"></script>
 </body>
 </html>
