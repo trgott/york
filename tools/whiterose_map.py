@@ -536,6 +536,12 @@ for e in foot:
 print('walks that reach their spot by way of another corner',len(STUB),'shared by two or more',len(STUB)-len(set(STUB.values())))
 def lay(stops):
     used=set(); rides={}; deg=collections.Counter(); stubs=set()
+    for p in FORCED:   # the lines laid by hand go down first; the rest are fitted round them
+        if any(n in stops for n in p[1:-1]) or p[0] not in stops or p[-1] not in stops: return {},collections.Counter()
+        k=(min(p[0],p[-1]),max(p[0],p[-1])); rides[k]=p if p[0]<p[-1] else p[::-1]; used.update(p[1:-1]); deg[k[0]]+=1; deg[k[1]]+=1
+        for x,y in zip(p,p[1:]):
+            for t in ((x,y),(y,x)):
+                if t in STUB: stubs.add(STUB[t])
     def reach(a,far=MAXRIDE):   # shortest ways from stop a to other stops, by roads no line has taken, passing no stop
         best={a:0}; pv={a:None}; h=[(0,a)]; out={}
         while h:
@@ -569,6 +575,10 @@ def lay(stops):
                 for t in ((x,y),(y,x)):
                     if t in STUB: stubs.add(STUB[t])
     return rides,deg
+# two things the laid-out lines did not give, put in by hand. A King Street bus from Duke Street to Pershing Avenue: downtown east of the creek had one way west by bus, through Continental Square and Central Market, and took three rides to cross water a few blocks off. And a stop at College and Hartley, so the bank by Bantz Park has a stop at all
+FORCED=[[at(227,104,'Duke and King'),at(63,169,'George and King'),at(-108,237,'Beaver and King'),at(-273,302,'King and Pershing')]]
+assert all((a_,b_) in FOOT for p in FORCED for a_,b_ in zip(p,p[1:]))
+HAND={at(-885,904,'College and Hartley')}|{n for p in FORCED for n in (p[0],p[-1])}; keepers|=HAND; bstops|=HAND; bstops-={n for p in FORCED for n in p[1:-1]}
 while True:
     rides,deg=lay(bstops)
     weak=[b for b in bstops if deg[b]<2 and b not in keepers]

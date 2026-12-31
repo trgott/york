@@ -2,6 +2,11 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.24.0 (31 December 2026)
+
+- Two easier ways over the creek by bus, both put in by hand. A King Street bus runs from Duke Street (155) to Pershing Avenue (154): downtown east of the creek had one way west by bus, through Continental Square and Central Market, and took three rides to cross water a few blocks away; now it takes two. And College and Hartley (135) is a bus stop, so the bank by Bantz Park has a stop at all, with rides to 29, to 37 and over the Penn Street bridge to 133. The rest of the bus lines are fitted round these: 59 stops, 84 rides.
+- With the better crossings the detectives close in a little more easily: the computer's White Rose escapes about 48% against three, 31% against four and 22% against five.
+
 ## 1.23.1 (31 December 2026)
 
 - The computer's White Rose no longer dithers. She used to go straight back to the spot she had just left on about one move in six, shuttling between two or three spots while the detectives closed in. Now doubling back costs her, and she prefers to travel in a way that leaves the detectives more spots to search. She doubles back about half as often, and escapes a little more: about 53% against three detectives, 37% against four, 25% against five.
