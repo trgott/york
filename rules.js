@@ -49,10 +49,10 @@ const Rose = (() => {
   }
   // where detective i may go: { to, way }, one for each pass she still holds
   function tecOpts(g, i) { const t = g.tecs[i], out = []; for (const k of WAYS) if (g.tix[i][k] > 0) for (const n of adj[k][t]) if (!g.tecs.includes(n)) out.push({ to: n, way: k }); return out; }
-  // the computer's choice for detective i, or null to stay put. Each takes a different guess at where she is and closes on it; when the guesses are many, they also watch the roses still to be left
+  // the computer's choice for detective i, or null when she cannot move at all. Each takes a different guess at where she is and closes on it; when the guesses are many, they also watch the roses still to be left
   function tecAI(g, i) {
     const t = g.tecs[i], left = g.drops.filter(d => !g.done.includes(d)), cand = g.maybe.length ? g.maybe : [g.last == null ? g.tecs[0] : g.last], goal = cand.slice().sort((a, b) => D[t][a] - D[t][b])[Math.min(cand.length - 1, Math.floor(i * cand.length / g.tecs.length))];
-    const guard = g.maybe.length > 6 && left.length ? left[i % left.length] : null, tx = g.tix[i], how = {}; for (const k of ['trolley', 'bus', 'foot']) if (tx[k] > 0) for (const n of adj[k][t]) if (!how[n] || tx[k] >= tx[how[n]]) how[n] = k; const opts = [t, ...Object.keys(how).map(Number)].filter(n => n === t || !g.tecs.includes(n));
+    const guard = g.maybe.length > 6 && left.length ? left[i % left.length] : null, tx = g.tix[i], how = {}; for (const k of ['trolley', 'bus', 'foot']) if (tx[k] > 0) for (const n of adj[k][t]) if (!how[n] || tx[k] >= tx[how[n]]) how[n] = k; const go = Object.keys(how).map(Number).filter(n => !g.tecs.includes(n)), opts = go.length ? go : [t];   // a detective who can move must move: she stands still only when no pass she holds leads anywhere free
     // how well the team covers every spot she could be on if this detective stood at n: the average, over those spots, of the nearest detective's distance. Each one ends up taking a different part of the net
     const others = g.tecs.filter((o, j) => j !== i), W = [0.6, 0.9, 0.6], cover = n => cand.reduce((s, q) => s + Math.min(D[n][q], ...others.map(o => D[o][q])), 0) / cand.length;
     const score = n => (guard != null ? D[n][guard] * 0.4 : 0) + cover(n) * W[0] + D[n][goal] * W[1] - (g.maybe.includes(n) ? W[2] / Math.sqrt(g.maybe.length) : 0) + (n === t ? 0.4 : 0) + g.rnd() * 1.5;

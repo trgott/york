@@ -26,7 +26,7 @@ for (const tecs of [3, 4, 5]) for (const drops of [0, 4]) for (let i = 0; i < 30
     const l = g.log[g.log.length - 1]; if (g.cfg.seen.includes(g.turn)) assert.strictEqual(l.at, g.pos, 'she was not shown on a reveal move');
     assert(g.over || g.maybe.includes(g.pos), 'the detectives ruled out the spot she is really on');
     if (g.over || l.twice) continue;
-    g.tecs.forEach((x, k) => { const m = R.tecAI(g, k); if (m) assert(R.tecOpts(g, k).some(o => o.to === m.to && o.way === m.way), 'a detective made a move that is not allowed'); R.tecGo(g, k, m); });
+    g.tecs.forEach((x, k) => { const m = R.tecAI(g, k); assert(m || !R.tecOpts(g, k).length, 'a detective stood still when she could have moved'); if (m) assert(R.tecOpts(g, k).some(o => o.to === m.to && o.way === m.way), 'a detective made a move that is not allowed'); R.tecGo(g, k, m); });
     assert.strictEqual(new Set(g.tecs).size, tecs, 'two detectives on one spot'); assert.strictEqual(passes(), total, 'a pass was lost or made up');
     assert(g.tix.every(t => Object.values(t).every(v => v >= 0)), 'a detective spent a pass she did not have');
     R.finish(g);

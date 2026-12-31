@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.21.3 (30 December 2026)
+
+- A detective who can move must move. The computer's detectives used to be allowed to stand still when they judged it best, for instance on a trolley stop with no trolley passes left. Now one stands still only when no pass she holds leads to a free spot.
+
 ## 1.21.2 (30 December 2026)
 
 - The kayak is worth its dark move. There are four landings, not five, and three long rows of about 900 to 1,000 metres down the creek: 30 to 58, 58 to 131, 131 to 102. Each row lands you four or five moves away by land. Before, two of the rows were barely 330 metres, and one (56 to 154) was matched by a single bus ride.
