@@ -507,8 +507,19 @@ sg=collections.defaultdict(list)
 for x,y,n in edges:
     if n!='park walk': sg[x].append(y); sg[y].append(x)   # a bus may run through the college, as it did, but not through a park
 MAXRIDE,CAP=1250,4
+# a spot can stand for two corners a short way apart, and then some of its walks arrive by way of the other corner: drawn, they share the last stretch into the spot. Two blue lines must never share that stretch, or they read as one line that runs straight past the stop. So each such walk is tagged with the corner it comes in by, and only one line may use each
+STUB={}; DR=[(cl[i].get('sx',P[i][0]),cl[i].get('sy',P[i][1])) for i in range(N)]   # where each spot is drawn
+for e in foot:
+    if e not in geo: continue
+    pts=geo[e][1]
+    for n in e:
+        q=min((pts[0],pts[-1]),key=lambda p:math.hypot(p[0]-DR[n][0],p[1]-DR[n][1]))
+        if math.hypot(q[0]-DR[n][0],q[1]-DR[n][1])>60:
+            k=next((k for (m,k) in STUB.values() if m==n and math.hypot(k[0]-q[0],k[1]-q[1])<25),(round(q[0]),round(q[1])))
+            STUB[(n,e[0] if e[1]==n else e[1])]=(n,k)
+print('walks that reach their spot by way of another corner',len(STUB),'shared by two or more',len(STUB)-len(set(STUB.values())))
 def lay(stops):
-    used=set(); rides={}; deg=collections.Counter()
+    used=set(); rides={}; deg=collections.Counter(); stubs=set()
     def reach(a,far=MAXRIDE):   # shortest ways from stop a to other stops, by roads no line has taken, passing no stop
         best={a:0}; pv={a:None}; h=[(0,a)]; out={}
         while h:
@@ -520,6 +531,7 @@ def lay(stops):
                 out[u]=(dd,p[::-1]); continue
             for v in sg[u]:
                 if v in used: continue
+                if STUB.get((u,v)) in stubs or STUB.get((v,u)) in stubs or (pv[u] is not None and (u,v) in STUB and STUB[(u,v)]==STUB.get((u,pv[u]))): continue
                 nd=dd+dist(u,v)
                 if nd<best.get(v,1e18): best[v]=nd; pv[v]=u; heapq.heappush(h,(nd,v))
         return out
@@ -537,6 +549,9 @@ def lay(stops):
                     cand.append((dd,k,p if a<b else p[::-1]))
             if not cand: break
             dd,k,p=min(cand); rides[k]=p; used.update(p[1:-1]); deg[k[0]]+=1; deg[k[1]]+=1
+            for x,y in zip(p,p[1:]):
+                for t in ((x,y),(y,x)):
+                    if t in STUB: stubs.add(STUB[t])
     return rides,deg
 while True:
     rides,deg=lay(bstops)

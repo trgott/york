@@ -55,4 +55,7 @@ for (const k of ['bus', 'trolley']) {
   const line = R.nodes.map(() => new Set()); rides.forEach(v => { for (let i = 1; i < v.length; i++) { line[v[i - 1]].add(v[i]); line[v[i]].add(v[i - 1]); } });
   if (k === 'bus') { const on = {}; rides.forEach(v => v.slice(1, -1).forEach(n => { assert(!(n in on), 'two blue lines meet at plain spot ' + (n + 1)); on[n] = 1; })); }
 }
+// two blue lines never share the last stretch into a spot. A spot can stand for two corners a short way apart; walks that come in by the other corner are drawn along the same road for a while, and two lines doing that read as one line running past the stop
+{ const M = R.M, P = R.nodes, stub = {}, busWalk = new Set(); Object.values(M.via.bus).forEach(v => { for (let i = 1; i < v.length; i++) { busWalk.add(v[i - 1] + '|' + v[i]); busWalk.add(v[i] + '|' + v[i - 1]); } });
+  M.foot.forEach((e, i) => { const g = M.geo[i]; if (!g.length) return; for (const n of e) { const o = e[0] === n ? e[1] : e[0]; if (!busWalk.has(n + '|' + o)) continue; const q = [[g[0], g[1]], [g[g.length - 2], g[g.length - 1]]].sort((a, b) => Math.hypot(a[0] - P[n].x, a[1] - P[n].y) - Math.hypot(b[0] - P[n].x, b[1] - P[n].y))[0]; if (Math.hypot(q[0] - P[n].x, q[1] - P[n].y) <= 62) continue; (stub[n] = stub[n] || []).forEach(([p, w]) => assert(Math.hypot(p[0] - q[0], p[1] - q[1]) >= 25, `blue lines from ${w + 1} and ${o + 1} share the road into ${n + 1}`)); stub[n].push([q, o]); } }); }
 console.log(`ok: ${games} games, ${N} spots, ${bus.size} bus stops, ${trolley.size} trolley stops`);

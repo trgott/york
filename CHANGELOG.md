@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.21.5 (31 December 2026)
+
+- No blue line runs past a stop any more. A spot can stand for two corners a short way apart, and two bus lines coming in by the far corner were drawn along the same road for the last stretch, so they looked like one line that skipped the stop: 85 seemed to run straight to 68, when both rides really ended at 24. The bus lines are laid again so that only one line uses each such stretch, and the test now fails if two ever do. Still 57 bus stops; 79 rides.
+
 ## 1.21.4 (31 December 2026)
 
 - The purple haze no longer goes missing. It was hidden whenever only one spot was left, which is on every move she is seen and, worse, whenever the detectives' moves had ruled out every spot but one. Now the halo shows on that one spot too.
