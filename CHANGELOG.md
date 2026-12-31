@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.23.0 (31 December 2026)
+
+- Round a table takes computer players. After choosing how many detectives, a new screen asks who plays: the White Rose and each detective can be a person or the computer, as long as one detective is a person. So people and the computer can hunt a person's White Rose together, or everyone at the table can hunt the computer's. With the computer as the White Rose there is no curtain, and no roses to leave.
+
 ## 1.22.2 (31 December 2026)
 
 - A phone on its side works. On a wide, short screen the boxes used to pile on top of each other and hide the map. Now the clock and the detectives sit in the top corners as strips that open on a tap, the travel box is a low band along the bottom, and the menus use the width, with their choices two abreast. This holds for every way to play, round a table included.
