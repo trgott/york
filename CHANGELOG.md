@@ -2,6 +2,11 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.25.2 (31 December 2026)
+
+- No walk runs past another spot. From 74 you could walk to 4 or straight on to 3 along the same line, and the two could not be told apart; there were 24 walks like it across the board. Each is gone: the spot in between is a stop on the way, so from 74 it is 4, then 3. A new test fails if two walks out of one spot share a road.
+- The bus lines are fitted to the new walks: 54 bus stops, 76 rides, eight squares. The computer's White Rose escapes about 50% against three, 38% against four and 24% against five.
+
 ## 1.25.1 (31 December 2026)
 
 - A couple more squares in the bus lines: rings of four stops joined by four rides, which give the White Rose a way round a detective and the detectives a way to close from two sides. While the lines go down, a ride that closes a ring is three times taken ahead of a shorter one that does not. Nine rings now, up from seven, with 57 bus stops and 81 rides.

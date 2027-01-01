@@ -198,12 +198,23 @@ while True:
 N=len(cl); P=[(c['x'],c['y']) for c in cl]
 foot=sorted(set((a,b) for a,b,_ in edges))
 # a spot can stand for two corners a short way apart. Walks that reach it by way of the other corner all run down the same road for the last stretch, so on the board they meet at that corner, and it looks as if you can turn there from one to the other. Now you can: spots whose walks meet at such a corner are joined by a walk of their own, along the roads through it
-# Boundary and Maple is drawn by hand at the corner most of its walks come in by, a short way west of the corner it is named for: drawn there, those no longer share a road into it, and only the walk from George Street has a little further to come
-_j=near(48,915,'Boundary Avenue','Maple Street'); _c=collections.Counter()
-for e in foot:
-    if _j in e and e in geo:
-        q=min((geo[e][1][0],geo[e][1][-1]),key=lambda p:math.hypot(p[0]-cl[_j].get('sx',cl[_j]['x']),p[1]-cl[_j].get('sy',cl[_j]['y']))); _c[(round(q[0]),round(q[1]))]+=1
-(_x,_y),_n=_c.most_common(1)[0]; assert _n>=3,_c; cl[_j]['sx'],cl[_j]['sy']=_x,_y; print('Boundary and Maple drawn at',_x,_y,'where',_n,'of its walks meet')
+# A spot is drawn at the corner most of its walks come in by. Where it stood a block off, the walks that met at that corner ran on together down one road to reach it, so two ways out of a spot lay on the same line and could not be told apart. Drawn on the corner they part at the spot. It moves only if more walks meet there than anywhere else, and no other spot is within 70 m
+_moved=0
+for _j in [near(48,915,'Boundary Avenue','Maple Street')]:   # so far only Boundary and Maple: moving every such spot left a trolley stop with one bus line
+    _at=(cl[_j].get('sx',cl[_j]['x']),cl[_j].get('sy',cl[_j]['y'])); _c=[]
+    for e in foot:
+        if _j in e and e in geo:
+            q=min((geo[e][1][0],geo[e][1][-1]),key=lambda p:math.hypot(p[0]-_at[0],p[1]-_at[1]))
+            for g_ in _c:
+                if math.hypot(g_[0][0]-q[0],g_[0][1]-q[1])<25: g_[1]+=1; break
+            else: _c.append([q,1])
+    _c.sort(key=lambda g_:-g_[1])
+    if not _c or _c[0][1]<2 or (len(_c)>1 and _c[1][1]>=_c[0][1]): continue
+    q=_c[0][0]
+    if math.hypot(q[0]-_at[0],q[1]-_at[1])<=60: continue
+    if any(k!=_j and math.hypot(q[0]-cl[k].get('sx',cl[k]['x']),q[1]-cl[k].get('sy',cl[k]['y']))<70 for k in range(len(cl))): continue
+    cl[_j]['sx'],cl[_j]['sy']=round(q[0]),round(q[1]); _moved+=1; print('drawn on its corner:',sorted(cl[_j]['names'])[:2],round(math.hypot(q[0]-_at[0],q[1]-_at[1])),'m')
+print(_moved,'spots drawn on the corner their walks meet at')
 _dr=[(c.get('sx',c['x']),c.get('sy',c['y'])) for c in cl]; _st=collections.defaultdict(list)
 for e in foot:
     if e not in geo: continue
@@ -218,6 +229,28 @@ for n,ws in sorted(_st.items()):
             if math.hypot(pa[-1][0]-pb[-1][0],pa[-1][1]-pb[-1][1])>=25 or k in foot: continue
             pp=pa+pb[::-1][1:]; pp=pp if a<b else pp[::-1]
             edges.add((k[0],k[1],'corner')); geo[k]=(sum(math.hypot(q[0]-p[0],q[1]-p[1]) for p,q in zip(pp,pp[1:])),pp); print('walk added round the corner by',sorted(cl[n]['names'])[:2],':',sorted(cl[a]['names'])[:2],'-',sorted(cl[b]['names'])[:2],round(geo[k][0]),'m')
+# no walk runs past another spot. Where a walk from A to C lies along the walk from A to B and then the walk from B to C, two ways out of A share one line on the board and cannot be told apart, so the long one goes: you walk to B, then on to C
+def _samp(pp):
+    out=[]
+    for p,q in zip(pp,pp[1:]):
+        n=max(1,round(math.hypot(q[0]-p[0],q[1]-p[1])/10)); out+=[(p[0]+(q[0]-p[0])*i/n,p[1]+(q[1]-p[1])*i/n) for i in range(n+1)]
+    return out
+def _dseg(p,a,b):
+    dx,dy=b[0]-a[0],b[1]-a[1]; l=dx*dx+dy*dy; t=max(0,min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l)) if l else 0
+    return math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)
+def _on(k,m):   # share of walk k that lies on walk m
+    sm=_samp(geo[k][1]); pm=geo[m][1]
+    return sum(1 for q in sm if any(_dseg(q,a,b)<14 for a,b in zip(pm,pm[1:])))/len(sm)
+_nb=collections.defaultdict(set)
+for a,b,_ in edges:
+    if (a,b) in geo: _nb[a].add(b); _nb[b].add(a)
+_past=[]
+for a,c,n in sorted(edges):
+    if (a,c) not in geo: continue
+    for b in sorted(_nb[a]&_nb[c]):
+        if _on((min(a,b),max(a,b)),(a,c))>0.9 and _on((min(b,c),max(b,c)),(a,c))>0.9: _past.append((a,c,n,b)); break
+for a,c,n,b in _past: edges.discard((a,c,n)); print('walk dropped, it ran past',sorted(cl[b]['names'])[:2],':',sorted(cl[a]['names'])[:2],'-',sorted(cl[c]['names'])[:2])
+print(len(_past),'walks dropped that ran past another spot')
 foot=sorted(set((a,b) for a,b,_ in edges))
 byname=collections.defaultdict(list)
 for a,b,n in edges: byname[n].append((a,b))
@@ -611,10 +644,11 @@ def lay(stops):
                 if t in STUB: stubs.add(STUB[t])
     return rides,deg
 # things the laid-out lines did not give, put in by hand. A King Street bus from Duke Street to Pershing Avenue and on over the creek: downtown east of the creek had one way west by bus, through Continental Square and Central Market, and took three rides to cross water a few blocks off. And a stop at College and Hartley, so the bank by Bantz Park has a stop at all
+_bm=near(48,915,'Boundary Avenue','Maple Street')
 FORCED=[[at(227,104,'Duke and King'),at(63,169,'George and King'),at(-108,237,'Beaver and King'),at(-273,302,'King and Pershing')],
         [at(-273,302,'King and Pershing'),at(-532,407,'King and Newberry'),at(-596,251,'Market and Newberry'),at(-799,333,'Market and Penn')],
         [at(-885,904,'College and Hartley'),at(-613,793,'College and Penn'),at(-476,1120,'Kings Mill and Penn')],   # the Penn Street bridge, for the bank by Bantz Park
-        [at(-149,607,'College and Pershing'),at(-83,769,'Kings Mill and Pershing'),_j],[_j,at(358,892,'George and Boundary')]]   # and a way into town from the south: College and Pershing, past Penn Park to Boundary and Maple, and one long block on to George Street, the only ride on the board of a single walk   # and on over the King Street bridge to Market and Penn, so the first line leads somewhere
+        [at(-149,607,'College and Pershing'),at(-83,769,'Kings Mill and Pershing'),_bm],[_bm,at(358,892,'George and Boundary')]]   # and a way into town from the south: College and Pershing, past Penn Park to Boundary and Maple, and one long block on to George Street, the only ride on the board of a single walk   # and on over the King Street bridge to Market and Penn, so the first line leads somewhere
 assert all((a_,b_) in FOOT for p in FORCED for a_,b_ in zip(p,p[1:]))
 HAND={at(-885,904,'College and Hartley')}|{n for p in FORCED for n in (p[0],p[-1])}; keepers|=HAND; bstops|=HAND; bstops-={n for p in FORCED for n in p[1:-1]}
 bstops-={n for n in list(bstops) if n not in keepers and any((n,h) in FOOT for h in HAND)}   # no stop next door to one put in by hand
