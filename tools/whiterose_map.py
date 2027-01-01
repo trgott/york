@@ -260,13 +260,22 @@ def _thin(h,q,prs,at):   # no other road in: of the walks that meet at the corne
         return (u[0]*v[0]+u[1]*v[1])/m if m else -2
     if {'Irving Road','Pine Street'}<=cl[h]['names']: return False   # not here: the trolley's eastern belt runs along two of these walks, and without them it cannot be laid
     keep=max(sorted(prs),key=straight); nb=collections.defaultdict(set)
+    if {'Charles Street','Princess Street'}<=cl[h]['names']:   # here the walk down Charles Street stays: a bus runs on it, and nothing runs on the other
+        keep=next(k for k in sorted(prs) if {'Charles Street','College Avenue'}<=cl[k[0] if k[1]==h else k[1]]['names'])
     for a,b,_ in edges: nb[a].add(b); nb[b].add(a)
+    if {'Kings Mill Road','Maple Street'}<=cl[h]['names']:   # and here the walk along Maple Street to Boundary and Maple stays, for the bus from the south
+        keep=next(k for k in sorted(prs) if {'Boundary Avenue','Maple Street'}<=cl[k[0] if k[1]==h else k[1]]['names'])
     gone=[k for k in sorted(prs) if k!=keep]
     if len(nb[h])-len(gone)<3 or any(len(nb[a if b==h else b])<3 for a,b in gone): return False
     for a,b in gone:
-        for e in [e for e in edges if e[:2]==(a,b)]: edges.discard(e)
+        for e in [e for e in edges if e[:2]==(a,b)]:
+            edges.discard(e)
+            if any(f<=cl[h]['names'] for f in WHOLE): GHOST.add(e)
         geo.pop((a,b),None); print('   walk taken off, no other road into the spot:',sorted(cl[a]['names'])[:2],'-',sorted(cl[b]['names'])[:2])
     return True
+# spots once drawn half way that are put right properly instead, one at a time as each is looked at on the board: a walk goes by another road if there is one, else one comes off
+WHOLE=[{'Belvidere Avenue','Carlisle Avenue'},{'Albemarle Street','Boundary Avenue'},{'Charles Street','Princess Street'},{'Albemarle Street','Princess Street'},{'Kings Mill Road','Maple Street'}]
+GHOST=set()   # walks taken off at those spots. The stops along a street are picked by going down it corner to corner, and a gap in a street moves stops all over town, so for that picking alone the street is still whole; no walk, ride or line can use the gap
 _new=0; _mid=0; _on=0; _rr=0; _th=0; SECOND=set()   # the spots added for second corners: a line may run through one, but it is never a stop, since the first corner a few steps away already is or could be
 for _h in list(range(len(cl)))*2:   # twice over: a spot that lost a walk the first time may now have all the rest meeting at one corner, and is drawn there
     _at=(cl[_h].get('sx',cl[_h]['x']),cl[_h].get('sy',cl[_h]['y'])); _gr=[]; _nbh=set(); _all={}
@@ -287,7 +296,7 @@ for _h in list(range(len(cl)))*2:   # twice over: a spot that lost a walk the fi
     _c=(sum(q[0] for q in _rest)/len(_rest),sum(q[1] for q in _rest)/len(_rest)) if _rest else _at
     if _oth<=1: cl[_h]['sx'],cl[_h]['sy']=round(_q[0]),round(_q[1]); _on+=1; print('drawn on the corner its walks meet at:',sorted(cl[_h]['names'])[:2])
     elif _reroute(_h,_q,_prs,_at): _rr+=1; print('walks now come in at the spot itself:',sorted(cl[_h]['names'])[:2])
-    elif max(_d,_span)<90: cl[_h]['sx'],cl[_h]['sy']=round((_c[0]+_q[0])/2),round((_c[1]+_q[1])/2); _mid+=1; print('drawn half way to its second corner:',sorted(cl[_h]['names'])[:2],round(_d),'m')
+    elif max(_d,_span)<90 and not any(f<=cl[_h]['names'] for f in WHOLE): cl[_h]['sx'],cl[_h]['sy']=round((_c[0]+_q[0])/2),round((_c[1]+_q[1])/2); _mid+=1; print('drawn half way to its second corner:',sorted(cl[_h]['names'])[:2],round(_d),'m')
     elif _thin(_h,_q,_prs,_at): _th+=1
     else:
         _st={n for a,b,n in _es if n.endswith(('Street','Avenue','Road','Boulevard','Lane','Place','Drive','Alley','Way','Court','Pike'))}
@@ -346,7 +355,7 @@ for a,c,n,b in _past: edges.discard((a,c,n)); print('walk dropped, it ran past',
 print(len(_past),'walks dropped that ran past another spot')
 foot=sorted(set((a,b) for a,b,_ in edges))
 byname=collections.defaultdict(list)
-for a,b,n in edges: byname[n].append((a,b))
+for a,b,n in edges|GHOST: byname[n].append((a,b))
 short=lambda n: re.sub(r' (Street|Avenue|Boulevard|Road)$','',n)
 def nm(c):
     if 'label' in c: return c['label']
@@ -792,7 +801,25 @@ def worth(st):
     r,d=lay(st)
     if any(d[b]<2 for b in st) or len(comps(st,set(r)))!=1 or not covered(st): return None
     return (sum(min(d[b],4)-2 for b in st)+0.1*len(r)-5*stretched(st,r),r,d)
-rng=random.Random(int(os.environ.get('SEED','4'))); cur=worth(bstops); assert cur
+rng=random.Random(int(os.environ.get('SEED','4'))); cur=worth(bstops)
+# the stops picked along the streets do not always make lines that can be laid (a stop left with one line, a corner too far from any stop). Then they are mended first: one stop added or dropped at a time, whichever leaves the least wrong, until nothing is
+def _bad(st):
+    r,d=lay(st); dd={b:0 for b in st}; q=list(st)
+    for u in q:
+        for v in fg[u]:
+            if v not in dd: dd[v]=dd[u]+1; q.append(v)
+    return sum(2-d[b] for b in st if d[b]<2)+5*(len(comps(st,set(r)))-1)+sum(1 for v in dd.values() if v>2)+(len(P)-len(dd))
+for _ in range(40):
+    if cur: break
+    b0=_bad(bstops); best=min([bstops|{n} for n in sorted(sg) if n not in bstops and not any((n,o) in FOOT for o in bstops)]+[bstops-{b} for b in sorted(bstops) if b not in keepers]+[(bstops-{b})|{n} for b in sorted(bstops) if b not in keepers for n in sorted(sg[b]) if n not in bstops and not any((n,o) in FOOT for o in bstops-{b})],key=_bad)
+    if _bad(best)>=b0:   # no single change helps: try two at once, round the stops still short of a line
+        _d0=lay(bstops)[1]; low=[b for b in sorted(bstops) if _d0[b]<2]; near=sorted({n for b in low for n in sg if dist(n,b)<900 and n not in bstops}); drop=sorted({o for b in low for o in bstops if o not in keepers and 0<dist(o,b)<900})
+        ok=lambda st:not any((x,y) in FOOT for x in st for y in st if x<y and (x not in bstops or y not in bstops))
+        two=[bstops|{x,y} for x,y in itertools.combinations(near,2)]+[(bstops-{o})|{x} for o in drop for x in near]+[bstops-{o,p} for o,p in itertools.combinations(drop,2)]
+        two=[st for st in two if ok(st)]; best=min(two,key=_bad) if two else bstops; print('two changes at once round',[names[b] for b in low],'tried',len(two))
+        if _bad(best)>=b0: raise SystemExit('the bus lines cannot be laid')
+    bstops=best; cur=worth(bstops); print('stops mended before the sweeps, still wrong:',_bad(bstops))
+assert cur
 for sweep in range(int(os.environ.get('SWEEPS','3'))):
     moved=0
     for b in rng.sample(sorted(bstops),len(bstops)):

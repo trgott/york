@@ -2,6 +2,13 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.26.3 (31 December 2026)
+
+- The five spots 1.26.2 drew half way between two corners are put right properly. Two walks still met some 40 m short of each, so from 75 the line seemed to run through to 173. No other road leads into any of the five, so at each one walk comes off, the one no bus or trolley runs on where there is a choice: 27 to 75, 23 to 24, 39 to 69, 42 to 45 and 58 to 59. Each spot is drawn back on a corner of its own, and no spot is drawn half way any more.
+- With the walk from 23 gone, nothing meets the walk from 84 at 24, so that walk goes plainly down Sherman Street again; only the walk from 47 to 46 still goes by another road.
+- The builder mends the bus stops it starts from when they cannot be laid as lines, and a street with a walk taken off still counts as whole when stops are picked along it.
+- 186 spots, 316 walks, 53 bus stops, 75 rides, 13 trolley stops. The bus lines are laid afresh and run differently in places. The computer's White Rose escapes about 49% against three, 37% against four and 24% against five.
+
 ## 1.26.2 (31 December 2026)
 
 - No line looks as if it runs past a spot. Some twenty spots stood for two corners a block apart and were drawn on one of them; walks that came in by the other met a block from the spot, so the line from 74 seemed to run on to 3, and the line from 47 on to 124, when neither move could be made. Each is now put right the plainest way that works:
