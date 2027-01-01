@@ -2,6 +2,11 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.25.1 (31 December 2026)
+
+- A couple more squares in the bus lines: rings of four stops joined by four rides, which give the White Rose a way round a detective and the detectives a way to close from two sides. While the lines go down, a ride that closes a ring is three times taken ahead of a shorter one that does not. Nine rings now, up from seven, with 57 bus stops and 81 rides.
+- The computer's White Rose escapes about 51% against three, 35% against four and 22% against five.
+
 ## 1.25.0 (31 December 2026)
 
 - A bus into town from the south. After the last rebuild the stops south of Penn Park were a long way from downtown by bus: George and Boundary to Continental Square, one trolley ride, took nine bus rides. Now Boundary and Maple (107) is a stop, with a ride past Penn Park to College and Pershing (146), which rides on to King Street; and one long block to George and Boundary (67), the only bus ride on the board that is a single walk. George and Boundary to the Square is three rides.

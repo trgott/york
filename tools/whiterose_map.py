@@ -1,5 +1,6 @@
 # Builds map.js from the OpenStreetMap extracts in tools/data (fetched from the Overpass API; (c) OpenStreetMap contributors, ODbL).
 # Run from anywhere: python3 tools/whiterose_map.py [outfile]. Then node tools/test.js and node tools/sim.js.
+import itertools
 import json,math,collections,re,sys,os
 HERE=os.path.dirname(os.path.abspath(__file__)); DATA=lambda f: os.path.join(HERE,'data',f)
 OUT=sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'..','map.js')
@@ -529,6 +530,7 @@ sg=collections.defaultdict(list)
 for x,y,n in edges:
     if n not in ('park walk','corner'): sg[x].append(y); sg[y].append(x)   # a bus may run through the college, as it did, but not through a park
 MAXRIDE,CAP=1250,4
+SQUARES=3   # how many times, while the ordinary lines go down, a ride that closes a ring of four stops is taken ahead of a shorter one that does not
 # a spot can stand for two corners a short way apart, and then some of its walks arrive by way of the other corner: drawn, they share the last stretch into the spot. Two blue lines must never share that stretch, or they read as one line that runs straight past the stop. So each such walk is tagged with the corner it comes in by, and only one line may use each
 STUB={}; DR=[(cl[i].get('sx',P[i][0]),cl[i].get('sy',P[i][1])) for i in range(N)]   # where each spot is drawn
 for e in foot:
@@ -565,6 +567,7 @@ def lay(stops):
         return out
     # the trolley stops and campus gates get their two lines first, and may reach a little further for them: they cannot stop being stops
     # then the junctions: once the direct lines are down, a stop with room takes another line to a stop a little less directly placed, up to five in all, as long as the ride is still three walks or fewer
+    sqleft=SQUARES
     for need in (True,False,None):
         while True:
             cand=[]
@@ -576,7 +579,13 @@ def lay(stops):
                     if (not need and b<a) or deg[b]>=cap or k in rides or (a,b) in FOOT or len(p)<3 or len(p)>5 or (need is None and len(p)>4) or dd>(2 if need else 2.6 if need is None else 1.5)*dist(a,b)+150: continue
                     cand.append((dd,k,p if a<b else p[::-1]))
             if not cand: break
-            dd,k,p=min(cand); rides[k]=p; used.update(p[1:-1]); deg[k[0]]+=1; deg[k[1]]+=1
+            pick=min(cand)
+            if need is False and sqleft:   # squares: the board this takes after has more rings of four stops than a grid of shortest rides gives, so a few times a ride that closes one jumps the queue
+                g=collections.defaultdict(set)
+                for a,b in rides: g[a].add(b); g[b].add(a)
+                sq=[c for c in cand if any(g[x]&g[c[1][1]]-{c[1][0]} for x in g[c[1][0]] if x!=c[1][1])]
+                if sq and min(sq)!=pick and not any(g[x]&g[pick[1][1]]-{pick[1][0]} for x in g[pick[1][0]] if x!=pick[1][1]): pick=min(sq); sqleft-=1
+            dd,k,p=pick; rides[k]=p; used.update(p[1:-1]); deg[k[0]]+=1; deg[k[1]]+=1
             for x,y in zip(p,p[1:]):
                 for t in ((x,y),(y,x)):
                     if t in STUB: stubs.add(STUB[t])
@@ -817,3 +826,4 @@ s='// York street geometry: (c) OpenStreetMap contributors, ODbL. Built by a scr
 open(OUT,'w').write(s); print('map.js',len(s)//1024,'KB','towns',[(t['name'],len(t['fill'])) for t in towns],'land',collections.Counter(ORDER[l[0]] for l in lands))
 print('LANDINGS',[(names[i],round(nearest_on(P[i])[0])) for i in land])
 print('creek pts',len(creek),'span',round(min(p[0] for p in creek)),round(max(p[0] for p in creek)),round(min(p[1] for p in creek)),round(max(p[1] for p in creek)))
+
