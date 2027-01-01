@@ -2,7 +2,7 @@
 
 A hidden-movement chase across present-day York, Pennsylvania. For years somebody has left white roses on York's doorsteps and nobody knows who. A Lancaster newspaper, the Red Rose Courier, has bet that it can unmask the White Rose before midnight, and has hired the Thorn Detective Agency to land on her spot. If she lasts 24 moves, York wins the bet. You can play either side; the computer plays the other.
 
-Created by Gottsch Digital LLC. Version 1.26.3. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
+Created by Gottsch Digital LLC. Version 1.26.4. © 2026 Gottsch Digital LLC. All rights reserved. Version history is in `CHANGELOG.md`. The version number lives in `data-v` on the `<html>` tag of `index.html` and in the `?v=` on every script there; change them together.
 
 ## Two ways to play
 

@@ -2,6 +2,10 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.26.4 (1 January 2027)
+
+- The move counter names the move being waited for. While the White Rose had yet to move it showed the number of moves finished, so on her 21st move it read "move 20 of 24". The clock is unchanged.
+
 ## 1.26.3 (31 December 2026)
 
 - The five spots 1.26.2 drew half way between two corners are put right properly. Two walks still met some 40 m short of each, so from 75 the line seemed to run through to 173. No other road leads into any of the five, so at each one walk comes off, the one no bus or trolley runs on where there is a choice: 27 to 75, 23 to 24, 39 to 69, 42 to 45 and 58 to 59. Each spot is drawn back on a corner of its own, and no spot is drawn half way any more.
