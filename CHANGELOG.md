@@ -2,6 +2,16 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.26.2 (31 December 2026)
+
+- No line looks as if it runs past a spot. Some twenty spots stood for two corners a block apart and were drawn on one of them; walks that came in by the other met a block from the spot, so the line from 74 seemed to run on to 3, and the line from 47 on to 124, when neither move could be made. Each is now put right the plainest way that works:
+  - Ten spots are drawn on the corner their walks meet at, and five half way between two corners under 90 m apart.
+  - At two spots a walk goes by another road. The builder now knows every street in the map data, not only the board's own, so the walk from 84 to 24 turns off Sherman Street and comes in to 24 from the north, and the walk from 47 comes in to 46 by the side streets. A walk sent round may not use a road another walk is on, nor pass another spot's corner, nor be much over half as long again.
+  - At five spots no other road leads in, and one of the walks that met at the corner comes off: 4 to 74, 7 to 113, 40 to 69, 67 to 116, and 90 to 16 and to 55. Every spot still has two ways out or more.
+  - One corner gets a spot of its own, 186, a block from Irving and Pine (164): the trolley's eastern belt runs along the walks there, so none could come off.
+- A test now fails if two walks into a spot meet more than 50 m from where it is drawn, or if two walks out of a spot share a road. The round-the-corner walks of 1.21.6 are gone, builder and all.
+- 186 spots, 321 walks, 56 bus stops, 81 rides, 13 trolley stops. The computer's White Rose escapes about 50% against three, 38% against four and 22% against five.
+
 ## 1.25.2 (31 December 2026)
 
 - No walk runs past another spot. From 74 you could walk to 4 or straight on to 3 along the same line, and the two could not be told apart; there were 24 walks like it across the board. Each is gone: the spot in between is a stop on the way, so from 74 it is 4, then 3. A new test fails if two walks out of one spot share a road.

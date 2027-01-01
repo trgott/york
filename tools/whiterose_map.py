@@ -42,6 +42,14 @@ for name,g in list(adj.items()):
     for e0 in [n for n in list(g) if len(g[n])==1]:
         c=[(math.hypot(pos[e0][0]-pos[m][0],pos[e0][1]-pos[m][1]),m) for m in g if comp[m]!=comp[e0]]
         if c and min(c)[0]<90: dd,m=min(c); g[e0].add(m); g[m].add(e0); print('street joined across a jog',name,round(dd),'m')
+# every street in the extract, board street or not, as one web of corners: a walk that has to reach its spot by another road is traced on this
+FG=collections.defaultdict(dict)
+for e in els:
+    t=e.get('tags',{})
+    if e['type']!='way' or 'highway' not in t or t['highway'] in('motorway','trunk','motorway_link','trunk_link'): continue
+    pts=[xy(g['lat'],g['lon']) for g in e['geometry']]
+    for p,q in zip(pts,pts[1:]):
+        if p!=q: w=math.hypot(q[0]-p[0],q[1]-p[1]); FG[p][q]=w; FG[q][p]=w
 junc=[n for n,s in nst.items() if len(s)>=2 and inb(pos[n])]
 CLR=75
 cl=[]; of={}
@@ -194,6 +202,103 @@ while True:
         keep=[i for i in range(len(cl)) if i not in kill]; new={o:k for k,o in enumerate(keep)}; cl=[cl[i] for i in keep]
         edges={(new[a],new[b],n) for a,b,n in edges if a in new and b in new}
         geo={(new[a],new[b]):v for (a,b),v in geo.items() if a in new and b in new}
+# A spot can stand for two corners a block apart, and it is drawn on one of them. Walks that come in by the other meet there, a block from the spot, and on the board the line runs round that corner from one to the next with the spot off to the side: a walk to the spot and a walk past it look the same. So the corner gets what it needs to be a place you stop:
+#  - if the spot has one other walk or none, it is drawn on that corner instead
+#  - if the corner is under 90 m off, the spot is drawn half way, close enough to both to read as one place
+#  - otherwise the corner gets a spot of its own, and the walks that met there end at it. It is named for their streets, and joined to the first by a short walk along the street that runs through both
+import heapq as _hq
+def _reroute(h,q,prs,at):
+    if at not in FG: return False
+    d2=lambda p,r:math.hypot(p[0]-r[0],p[1]-r[1])
+    def toq(k):
+        pts=list(geo[k][1]); return pts if d2(pts[-1],q)<=d2(pts[0],q) else pts[::-1]
+    def straight(k):   # how nearly the walk runs straight on from the corner to the spot
+        pts=toq(k)
+        if len(pts)<2: return -2
+        u=(q[0]-pts[-2][0],q[1]-pts[-2][1]); v=(at[0]-q[0],at[1]-q[1]); m=math.hypot(*u)*math.hypot(*v)
+        return (u[0]*v[0]+u[1]*v[1])/m if m else -2
+    keep=max(sorted(prs),key=straight)
+    # the walk that keeps its road goes on from the corner to the spot along the street itself, corner by corner, so the roads it takes are known to the others
+    sb={q:0}; sp={q:None}; hp=[(0,q)]
+    while hp:
+        dd,u=_hq.heappop(hp)
+        if u==at or dd>sb[u]: continue
+        for v,w in FG.get(u,{}).items():
+            if dd+w<=2*d2(q,at)+40 and dd+w<sb.get(v,1e18): sb[v]=dd+w; sp[v]=u; _hq.heappush(hp,(dd+w,v))
+    if at not in sp: return False
+    stub=[at]
+    while sp[stub[-1]] is not None: stub.append(sp[stub[-1]])
+    kp=toq(keep)+stub[::-1][1:]; used={frozenset(e) for e in zip(kp,kp[1:])}; corners={pos[n] for c in cl for n in c['ids']}; new={}
+    for k in sorted(prs):
+        if k==keep: continue
+        pts=toq(k); st=pts[0]; lim=1.6*geo[k][0]+150
+        if st not in FG: return False
+        taken=used|{frozenset(e) for k2,v in geo.items() if k2!=k for e in zip(v[1],v[1][1:])}   # every road another walk is on; its own old road it may follow part of the way
+        best={st:0}; pv={st:None}; hp=[(0,st)]
+        while hp:
+            dd,u=_hq.heappop(hp)
+            if u==at: break
+            if dd>best[u]: continue
+            for v,w in FG[u].items():
+                if frozenset((u,v)) in taken or (v in corners and v!=at): continue
+                nd=dd+w
+                if nd<=lim and nd<best.get(v,1e18): best[v]=nd; pv[v]=u; _hq.heappush(hp,(nd,v))
+        if at not in pv: return False
+        path=[at]
+        while pv[path[-1]] is not None: path.append(pv[path[-1]])
+        path=path[::-1]; new[k]=(best[at],path); used|={frozenset(e) for e in zip(path,path[1:])}
+    first=lambda k,pp:pp if d2(pp[0],geo[k][1][0])<=d2(pp[-1],geo[k][1][0]) else pp[::-1]
+    geo[keep]=(geo[keep][0]+sb[at],first(keep,kp))
+    for k,(L,path) in new.items(): print('   walk sent by another road:',sorted(cl[k[0]]['names'])[:2],'-',sorted(cl[k[1]]['names'])[:2],round(geo[k][0]),'m ->',round(L),'m'); geo[k]=(L,first(k,path))
+    return True
+def _thin(h,q,prs,at):   # no other road in: of the walks that meet at the corner, the one that runs most nearly straight on to the spot stays and the rest come off, as long as the spot keeps three ways out and the far end of each keeps two
+    d2=lambda p,r:math.hypot(p[0]-r[0],p[1]-r[1])
+    def straight(k):
+        pts=list(geo[k][1]); pts=pts if d2(pts[-1],q)<=d2(pts[0],q) else pts[::-1]
+        if len(pts)<2: return -2
+        u=(q[0]-pts[-2][0],q[1]-pts[-2][1]); v=(at[0]-q[0],at[1]-q[1]); m=math.hypot(*u)*math.hypot(*v)
+        return (u[0]*v[0]+u[1]*v[1])/m if m else -2
+    if {'Irving Road','Pine Street'}<=cl[h]['names']: return False   # not here: the trolley's eastern belt runs along two of these walks, and without them it cannot be laid
+    keep=max(sorted(prs),key=straight); nb=collections.defaultdict(set)
+    for a,b,_ in edges: nb[a].add(b); nb[b].add(a)
+    gone=[k for k in sorted(prs) if k!=keep]
+    if len(nb[h])-len(gone)<3 or any(len(nb[a if b==h else b])<3 for a,b in gone): return False
+    for a,b in gone:
+        for e in [e for e in edges if e[:2]==(a,b)]: edges.discard(e)
+        geo.pop((a,b),None); print('   walk taken off, no other road into the spot:',sorted(cl[a]['names'])[:2],'-',sorted(cl[b]['names'])[:2])
+    return True
+_new=0; _mid=0; _on=0; _rr=0; _th=0; SECOND=set()   # the spots added for second corners: a line may run through one, but it is never a stop, since the first corner a few steps away already is or could be
+for _h in list(range(len(cl)))*2:   # twice over: a spot that lost a walk the first time may now have all the rest meeting at one corner, and is drawn there
+    _at=(cl[_h].get('sx',cl[_h]['x']),cl[_h].get('sy',cl[_h]['y'])); _gr=[]; _nbh=set(); _all={}
+    for (a,b,n) in sorted(edges):
+        if _h not in (a,b): continue
+        _nbh.add(b if a==_h else a)
+        if (a,b) not in geo: continue
+        q=min((geo[(a,b)][1][0],geo[(a,b)][1][-1]),key=lambda p:math.hypot(p[0]-_at[0],p[1]-_at[1]))
+        _all[(a,b)]=q
+        if math.hypot(q[0]-_at[0],q[1]-_at[1])<=50: continue
+        for g_ in _gr:
+            if math.hypot(g_[0][0]-q[0],g_[0][1]-q[1])<25: g_[1].append((a,b,n)); break
+        else: _gr.append([q,[(a,b,n)]])
+    _gr=[g_ for g_ in _gr if len({(a,b) for a,b,n in g_[1]})>=2]
+    if not _gr: continue
+    _q,_es=max(_gr,key=lambda g_:len(g_[1])); _prs={(a,b) for a,b,n in _es}; _d=math.hypot(_q[0]-_at[0],_q[1]-_at[1]); _oth=len(_nbh)-len(_prs)
+    _rest=[q for k,q in sorted(_all.items()) if k not in _prs]; _span=max([math.hypot(q[0]-_q[0],q[1]-_q[1]) for q in _rest] or [0])   # how far this corner is from the furthest of the spot's other walks
+    _c=(sum(q[0] for q in _rest)/len(_rest),sum(q[1] for q in _rest)/len(_rest)) if _rest else _at
+    if _oth<=1: cl[_h]['sx'],cl[_h]['sy']=round(_q[0]),round(_q[1]); _on+=1; print('drawn on the corner its walks meet at:',sorted(cl[_h]['names'])[:2])
+    elif _reroute(_h,_q,_prs,_at): _rr+=1; print('walks now come in at the spot itself:',sorted(cl[_h]['names'])[:2])
+    elif max(_d,_span)<90: cl[_h]['sx'],cl[_h]['sy']=round((_c[0]+_q[0])/2),round((_c[1]+_q[1])/2); _mid+=1; print('drawn half way to its second corner:',sorted(cl[_h]['names'])[:2],round(_d),'m')
+    elif _thin(_h,_q,_prs,_at): _th+=1
+    else:
+        _st={n for a,b,n in _es if n.endswith(('Street','Avenue','Road','Boulevard','Lane','Place','Drive','Alley','Way','Court','Pike'))}
+        _n=len(cl); cl.append({'x':_q[0],'y':_q[1],'ids':set(),'names':_st if len(_st)>=2 else set(cl[_h]['names'])}); _new+=1; SECOND.add(_n)
+        for a,b in sorted(_prs):
+            o=b if a==_h else a; k=(min(o,_n),max(o,_n)); geo[k]=geo.pop((a,b))
+            for n in [n for a_,b_,n in _es if (a_,b_)==(a,b)]: edges.discard((a,b,n)); edges.add((k[0],k[1],n))
+        _sa={n for a,b,n in edges if _h in (a,b) and (a,b) in geo}; _ln=sorted(_sa&_st) or ['corner']   # the street that runs through both corners carries the walk between them, so a bus or trolley line along it still runs through
+        if _rest and max(math.hypot(q[0]-_c[0],q[1]-_c[1]) for q in _rest)<40: _at=(round(_c[0]),round(_c[1])); cl[_h]['sx'],cl[_h]['sy']=_at   # what is left of the first spot is drawn where its own walks meet
+        edges.add((_h,_n,_ln[0])); geo[(_h,_n)]=(math.hypot(_q[0]-_at[0],_q[1]-_at[1]),[_at,tuple(_q)]); print('   joined along',_ln[0]); print('a spot of its own for the second corner of',sorted(cl[_h]['names'])[:2],':',sorted(cl[_n]['names']),round(_d),'m')
+print('second corners:',_rr,'spots with walks sent by another road,',_th,'with a walk taken off,',_new,'new spots,',_mid,'spots drawn half way,',_on,'drawn on the corner')
 # ---------- game map ----------
 N=len(cl); P=[(c['x'],c['y']) for c in cl]
 foot=sorted(set((a,b) for a,b,_ in edges))
@@ -215,20 +320,8 @@ for _j in [near(48,915,'Boundary Avenue','Maple Street')]:   # so far only Bound
     if any(k!=_j and math.hypot(q[0]-cl[k].get('sx',cl[k]['x']),q[1]-cl[k].get('sy',cl[k]['y']))<70 for k in range(len(cl))): continue
     cl[_j]['sx'],cl[_j]['sy']=round(q[0]),round(q[1]); _moved+=1; print('drawn on its corner:',sorted(cl[_j]['names'])[:2],round(math.hypot(q[0]-_at[0],q[1]-_at[1])),'m')
 print(_moved,'spots drawn on the corner their walks meet at')
-_dr=[(c.get('sx',c['x']),c.get('sy',c['y'])) for c in cl]; _st=collections.defaultdict(list)
-for e in foot:
-    if e not in geo: continue
-    for n in e:
-        pts=geo[e][1]; o=e[0] if e[1]==n else e[1]
-        if math.hypot(pts[0][0]-_dr[n][0],pts[0][1]-_dr[n][1])<math.hypot(pts[-1][0]-_dr[n][0],pts[-1][1]-_dr[n][1]): pts=pts[::-1]   # now runs from the far spot in to this one
-        if math.hypot(pts[-1][0]-_dr[n][0],pts[-1][1]-_dr[n][1])>60: _st[n].append((o,pts))
-for n,ws in sorted(_st.items()):
-    for i,(a,pa) in enumerate(ws):
-        for b,pb in ws[i+1:]:
-            k=(min(a,b),max(a,b))
-            if math.hypot(pa[-1][0]-pb[-1][0],pa[-1][1]-pb[-1][1])>=25 or k in foot: continue
-            pp=pa+pb[::-1][1:]; pp=pp if a<b else pp[::-1]
-            edges.add((k[0],k[1],'corner')); geo[k]=(sum(math.hypot(q[0]-p[0],q[1]-p[1]) for p,q in zip(pp,pp[1:])),pp); print('walk added round the corner by',sorted(cl[n]['names'])[:2],':',sorted(cl[a]['names'])[:2],'-',sorted(cl[b]['names'])[:2],round(geo[k][0]),'m')
+# (the walks once added here round a far corner, in 1.21.6, are gone: each ran past the spot whose corner it turned at)
+foot=sorted(set((a,b) for a,b,_ in edges))
 # no walk runs past another spot. Where a walk from A to C lies along the walk from A to B and then the walk from B to C, two ways out of A share one line on the board and cannot be told apart, so the long one goes: you walk to B, then on to C
 def _samp(pp):
     out=[]
@@ -291,9 +384,9 @@ def pick(streets,gap,first=()):
     out=list(first)
     if not first:
         for n in sorted([n for n in on if on[n]>1],key=lambda n:math.hypot(*P[n])):
-            if all(dist(n,o)>=gap for o in out): out.append(n)
+            if n not in SECOND and all(dist(n,o)>=gap for o in out): out.append(n)
     for n in sorted(on,key=lambda n:(-(n in ends),rank[n],math.hypot(*P[n]))):
-        if n not in out and all(dist(n,o)>=gap for o in out): out.append(n)
+        if n not in out and n not in SECOND and all(dist(n,o)>=gap for o in out): out.append(n)
     return set(out),ls
 def link(stops,ls,maxhop=None):
     e=set()
@@ -363,7 +456,7 @@ print('outer stretches possible',[(names[a],names[b],round(L)) for L,a,b in sort
 for L,a,b in [x for x in sorted(arcs) if x[0]<=ARCMAX]:
     av=used()-{a,b}; w=walk(a,b,av)
     if not w: continue
-    mids=[n for n in w[1:-1] if n in busnodes and all(dist(n,o)>=600 for o in tstops)]
+    mids=[n for n in w[1:-1] if n in busnodes and n not in SECOND and all(dist(n,o)>=600 for o in tstops)]
     if L>2000 and mids:
         acc=0; half=None
         for x,y in zip(w,w[1:]):
@@ -635,7 +728,7 @@ def lay(stops):
                     if v not in bd: bd[v]=bd[u]+1; q.append(v)
             for b,(dd,p) in reach(a,1600).items():
                 k=(min(a,b),max(a,b))
-                if b<a or deg[b]>=CAP+1 or k in rides or (a,b) in FOOT or len(p)<3 or len(p)>4 or bd.get(b,99)<4: continue
+                if b<a or deg[b]>=CAP+1 or k in rides or (a,b) in FOOT or len(p)<3 or len(p)>5 or bd.get(b,99)<4: continue
                 cand.append((-bd.get(b,99),dd,k,p))
         if not cand: break
         _,dd,k,p=min(cand); rides[k]=p; used.update(p[1:-1]); deg[k[0]]+=1; deg[k[1]]+=1
@@ -698,7 +791,7 @@ def stretched(st,r):   # pairs of stops under 900 m apart that are five bus ride
 def worth(st):
     r,d=lay(st)
     if any(d[b]<2 for b in st) or len(comps(st,set(r)))!=1 or not covered(st): return None
-    return (sum(min(d[b],4)-2 for b in st)+0.1*len(r)-1.5*stretched(st,r),r,d)
+    return (sum(min(d[b],4)-2 for b in st)+0.1*len(r)-5*stretched(st,r),r,d)
 rng=random.Random(int(os.environ.get('SEED','4'))); cur=worth(bstops); assert cur
 for sweep in range(int(os.environ.get('SWEEPS','3'))):
     moved=0
