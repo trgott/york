@@ -40,7 +40,8 @@ const N = R.nodes.length, bus = new Set(R.E.bus.flat()), trolley = new Set(R.E.t
 assert(R.D.every(row => row.every(d => d < 99)), 'a spot cannot be reached');
 assert(R.adj.foot.every(a => a.length >= 2), 'a dead-end spot');
 assert([...trolley].every(n => bus.has(n)), 'a trolley stop is not a bus stop');
-assert(R.E.bus.every(([a, b]) => !R.adj.foot[a].includes(b)), 'a bus ride no longer than a walk');
+// one ride, put in by hand, is a single long block: Boundary and Maple to George and Boundary. Every other ride is two walks or more
+assert(R.E.bus.filter(([a, b]) => R.adj.foot[a].includes(b)).every(([a, b]) => [R.nodes[a].name, R.nodes[b].name].sort().join('|') === 'Boundary and Maple|George and Boundary'), 'a bus ride no longer than a walk');
 assert([...bus].every(n => R.adj.bus[n].length >= 2), 'a bus line that just ends');
 // the lines: what the board shows has to be what the rules allow
 const via = R.M.via;
@@ -58,6 +59,8 @@ for (const k of ['bus', 'trolley']) {
 // two blue lines never share the last stretch into a spot. A spot can stand for two corners a short way apart; walks that come in by the other corner are drawn along the same road for a while, and two lines doing that read as one line running past the stop
 { const M = R.M, P = R.nodes, stub = {}, busWalk = new Set(); Object.values(M.via.bus).forEach(v => { for (let i = 1; i < v.length; i++) { busWalk.add(v[i - 1] + '|' + v[i]); busWalk.add(v[i] + '|' + v[i - 1]); } });
   M.foot.forEach((e, i) => { const g = M.geo[i]; if (!g.length) return; for (const n of e) { const o = e[0] === n ? e[1] : e[0]; if (!busWalk.has(n + '|' + o)) continue; const q = [[g[0], g[1]], [g[g.length - 2], g[g.length - 1]]].sort((a, b) => Math.hypot(a[0] - P[n].x, a[1] - P[n].y) - Math.hypot(b[0] - P[n].x, b[1] - P[n].y))[0]; if (Math.hypot(q[0] - P[n].x, q[1] - P[n].y) <= 62) continue; (stub[n] = stub[n] || []).forEach(([p, w]) => assert(Math.hypot(p[0] - q[0], p[1] - q[1]) >= 25, `blue lines from ${w + 1} and ${o + 1} share the road into ${n + 1}`)); stub[n].push([q, o]); } }); }
+// the bus lines hang together: two stops under 900 m apart are never five rides or more from each other
+{ const P = R.nodes, st = [...bus]; for (const a of st) { const d = { [a]: 0 }, q = [a]; for (const u of q) for (const v of R.adj.bus[u]) if (!(v in d)) { d[v] = d[u] + 1; q.push(v); } for (const b of st) if (b > a && Math.hypot(P[a].x - P[b].x, P[a].y - P[b].y) < 900) assert(d[b] < 5, `bus stops ${a + 1} and ${b + 1} are close by but ${d[b]} rides apart`); } }
 // no two blue lines share a road. Each ride is traced along its walks and sampled every 12 m; away from the stops at its two ends, no stretch of 36 m or more may lie within 7 m of another ride
 { const M = R.M, P = R.nodes, G = {}; M.foot.forEach((e, i) => { const g = M.geo[i], pts = []; if (g.length) for (let k = 0; k < g.length; k += 2) pts.push([g[k], g[k + 1]]); else pts.push([P[e[0]].x, P[e[0]].y], [P[e[1]].x, P[e[1]].y]); const near = n => Math.hypot(pts[0][0] - P[n].x, pts[0][1] - P[n].y) <= Math.hypot(pts[pts.length - 1][0] - P[n].x, pts[pts.length - 1][1] - P[n].y); G[e[0] + '|' + e[1]] = near(e[0]) ? pts : pts.slice().reverse(); G[e[1] + '|' + e[0]] = G[e[0] + '|' + e[1]].slice().reverse(); });
   const line = v => { const out = [[P[v[0]].x, P[v[0]].y]]; for (let i = 1; i < v.length; i++) out.push(...G[v[i - 1] + '|' + v[i]], [P[v[i]].x, P[v[i]].y]); return out; }, dseg = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };

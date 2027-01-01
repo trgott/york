@@ -197,6 +197,12 @@ while True:
 N=len(cl); P=[(c['x'],c['y']) for c in cl]
 foot=sorted(set((a,b) for a,b,_ in edges))
 # a spot can stand for two corners a short way apart. Walks that reach it by way of the other corner all run down the same road for the last stretch, so on the board they meet at that corner, and it looks as if you can turn there from one to the other. Now you can: spots whose walks meet at such a corner are joined by a walk of their own, along the roads through it
+# Boundary and Maple is drawn by hand at the corner most of its walks come in by, a short way west of the corner it is named for: drawn there, those no longer share a road into it, and only the walk from George Street has a little further to come
+_j=near(48,915,'Boundary Avenue','Maple Street'); _c=collections.Counter()
+for e in foot:
+    if _j in e and e in geo:
+        q=min((geo[e][1][0],geo[e][1][-1]),key=lambda p:math.hypot(p[0]-cl[_j].get('sx',cl[_j]['x']),p[1]-cl[_j].get('sy',cl[_j]['y']))); _c[(round(q[0]),round(q[1]))]+=1
+(_x,_y),_n=_c.most_common(1)[0]; assert _n>=3,_c; cl[_j]['sx'],cl[_j]['sy']=_x,_y; print('Boundary and Maple drawn at',_x,_y,'where',_n,'of its walks meet')
 _dr=[(c.get('sx',c['x']),c.get('sy',c['y'])) for c in cl]; _st=collections.defaultdict(list)
 for e in foot:
     if e not in geo: continue
@@ -567,16 +573,39 @@ def lay(stops):
                 if deg[a]>=cap or (need and not (a in keepers and deg[a]<2)): continue
                 for b,(dd,p) in reach(a,1700 if need else MAXRIDE).items():
                     k=(min(a,b),max(a,b))
-                    if (not need and b<a) or deg[b]>=cap or k in rides or (a,b) in FOOT or len(p)<3 or (need is None and len(p)>4) or dd>(2 if need else 2.6 if need is None else 1.5)*dist(a,b)+150: continue
+                    if (not need and b<a) or deg[b]>=cap or k in rides or (a,b) in FOOT or len(p)<3 or len(p)>5 or (need is None and len(p)>4) or dd>(2 if need else 2.6 if need is None else 1.5)*dist(a,b)+150: continue
                     cand.append((dd,k,p if a<b else p[::-1]))
             if not cand: break
             dd,k,p=min(cand); rides[k]=p; used.update(p[1:-1]); deg[k[0]]+=1; deg[k[1]]+=1
             for x,y in zip(p,p[1:]):
                 for t in ((x,y),(y,x)):
                     if t in STUB: stubs.add(STUB[t])
+    # mending: while two stops with a free road between them are four rides or more apart by bus, the pair furthest apart gets a line of its own, a longer or less direct one than the rules above allow
+    while True:
+        g=collections.defaultdict(list)
+        for a,b in rides: g[a].append(b); g[b].append(a)
+        cand=[]
+        for a in sorted(stops):
+            if deg[a]>=CAP+1: continue
+            bd={a:0}; q=[a]
+            for u in q:
+                for v in g[u]:
+                    if v not in bd: bd[v]=bd[u]+1; q.append(v)
+            for b,(dd,p) in reach(a,1600).items():
+                k=(min(a,b),max(a,b))
+                if b<a or deg[b]>=CAP+1 or k in rides or (a,b) in FOOT or len(p)<3 or len(p)>4 or bd.get(b,99)<4: continue
+                cand.append((-bd.get(b,99),dd,k,p))
+        if not cand: break
+        _,dd,k,p=min(cand); rides[k]=p; used.update(p[1:-1]); deg[k[0]]+=1; deg[k[1]]+=1
+        for x,y in zip(p,p[1:]):
+            for t in ((x,y),(y,x)):
+                if t in STUB: stubs.add(STUB[t])
     return rides,deg
-# two things the laid-out lines did not give, put in by hand. A King Street bus from Duke Street to Pershing Avenue: downtown east of the creek had one way west by bus, through Continental Square and Central Market, and took three rides to cross water a few blocks off. And a stop at College and Hartley, so the bank by Bantz Park has a stop at all
-FORCED=[[at(227,104,'Duke and King'),at(63,169,'George and King'),at(-108,237,'Beaver and King'),at(-273,302,'King and Pershing')]]
+# things the laid-out lines did not give, put in by hand. A King Street bus from Duke Street to Pershing Avenue and on over the creek: downtown east of the creek had one way west by bus, through Continental Square and Central Market, and took three rides to cross water a few blocks off. And a stop at College and Hartley, so the bank by Bantz Park has a stop at all
+FORCED=[[at(227,104,'Duke and King'),at(63,169,'George and King'),at(-108,237,'Beaver and King'),at(-273,302,'King and Pershing')],
+        [at(-273,302,'King and Pershing'),at(-532,407,'King and Newberry'),at(-596,251,'Market and Newberry'),at(-799,333,'Market and Penn')],
+        [at(-885,904,'College and Hartley'),at(-613,793,'College and Penn'),at(-476,1120,'Kings Mill and Penn')],   # the Penn Street bridge, for the bank by Bantz Park
+        [at(-149,607,'College and Pershing'),at(-83,769,'Kings Mill and Pershing'),_j],[_j,at(358,892,'George and Boundary')]]   # and a way into town from the south: College and Pershing, past Penn Park to Boundary and Maple, and one long block on to George Street, the only ride on the board of a single walk   # and on over the King Street bridge to Market and Penn, so the first line leads somewhere
 assert all((a_,b_) in FOOT for p in FORCED for a_,b_ in zip(p,p[1:]))
 HAND={at(-885,904,'College and Hartley')}|{n for p in FORCED for n in (p[0],p[-1])}; keepers|=HAND; bstops|=HAND; bstops-={n for p in FORCED for n in p[1:-1]}
 bstops-={n for n in list(bstops) if n not in keepers and any((n,h) in FOOT for h in HAND)}   # no stop next door to one put in by hand
@@ -612,10 +641,21 @@ def covered(st):
         for v in fg[u]:
             if v not in dd: dd[v]=dd[u]+1; q.append(v)
     return max(dd.values())<=2 and len(dd)==len(P)
+def stretched(st,r):   # pairs of stops under 900 m apart that are five bus rides or more from each other: the network is in one piece, but only just
+    g=collections.defaultdict(list)
+    for a,b in r: g[a].append(b); g[b].append(a)
+    bad=0
+    for a in st:
+        dd={a:0}; q=[a]
+        for u in q:
+            for v in g[u]:
+                if v not in dd: dd[v]=dd[u]+1; q.append(v)
+        bad+=sum(1 for b in st if b>a and dist(a,b)<900 and dd.get(b,99)>=5)
+    return bad
 def worth(st):
     r,d=lay(st)
     if any(d[b]<2 for b in st) or len(comps(st,set(r)))!=1 or not covered(st): return None
-    return (sum(min(d[b],4)-2 for b in st)+0.1*len(r),r,d)
+    return (sum(min(d[b],4)-2 for b in st)+0.1*len(r)-1.5*stretched(st,r),r,d)
 rng=random.Random(int(os.environ.get('SEED','4'))); cur=worth(bstops); assert cur
 for sweep in range(int(os.environ.get('SWEEPS','3'))):
     moved=0
@@ -683,10 +723,10 @@ def moves_(a):
     return dd
 LM={i:moves_(i) for i in land}
 best=None
-for need in (4,3):   # four landings, three long rows (with five the rows came out half as long), each four moves off by land if the lines allow it, else three
+for need,row in ((4,800),(3,800),(4,500),(3,500)):   # four landings, three long rows (with five the rows came out half as long). Long rows come first: 800 m or more and four moves off by land if the lines allow it, then three moves, then shorter rows
     for c in itertools.combinations(land,4):
         gaps=[at_[b]-at_[a] for a,b in zip(c,c[1:])]; mv=[LM[a][b] for a,b in zip(c,c[1:])]
-        if min(mv)<need or min(gaps)<500: continue
+        if min(mv)<need or min(gaps)<row: continue
         k=(4,min(gaps),at_[c[-1]]-at_[c[0]])
         if best is None or k>best[0]: best=(k,c)
     if best: break

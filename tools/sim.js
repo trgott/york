@@ -1,5 +1,5 @@
 // Balance check: the computer White Rose against the computer detectives, no roses. Run: node tools/sim.js [games]
-// As tuned: she escapes about 51% against three detectives, 35% against four, 26% against five. Against the sharp detectives she meets when a person plays her: about 26% against four and 14% against five.
+// As tuned: she escapes about 48% against three detectives, 32% against four, 20% against five. Against the sharp detectives she meets when a person plays her: about 24% against four and 12% against five.
 const R = require('../rules.js');
 let seed = 7; const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
 function bot(g, skill) { const ms = R.moves(g), left = g.drops.filter(d => !g.done.includes(d));

@@ -2,6 +2,14 @@
 
 The White Rose, by Gottsch Digital LLC. Versions up to 1.4.1 also held the builder game York, which was removed in 1.5.0 and is kept in the git history at tag v1.4.1.
 
+## 1.25.0 (31 December 2026)
+
+- A bus into town from the south. After the last rebuild the stops south of Penn Park were a long way from downtown by bus: George and Boundary to Continental Square, one trolley ride, took nine bus rides. Now Boundary and Maple (107) is a stop, with a ride past Penn Park to College and Pershing (146), which rides on to King Street; and one long block to George and Boundary (67), the only bus ride on the board that is a single walk. George and Boundary to the Square is three rides.
+- Boundary and Maple is drawn at the corner most of its walks come in by, so they no longer share a road into it.
+- The bus lines hang together. The builder now mends them: while two stops with a free road between them are four rides or more apart, the pair furthest apart gets a line. A new test fails if two stops under 900 m apart are five rides or more from each other; on 1.24.1 that was 37 pairs, now none.
+- The King Street bus runs on from Pershing Avenue over the creek to Market and Penn (123), and the Penn Street bridge has its bus again, College and Hartley (135) to Kings Mill and Penn (133). Both are laid by hand. No ride is longer than four walks.
+- Now 53 bus stops and 76 rides. The computer's White Rose escapes about 48% against three, 32% against four and 20% against five.
+
 ## 1.24.1 (31 December 2026)
 
 - No two blue lines share a road, for good. Buses had begun using the new round-the-corner walks, which run along roads other walks use too, so by 58 and 107 two lines lay on top of each other and three seemed to meet at one corner. Buses now keep off those walks, and a new test traces every ride along its roads and fails if any stretch lies on another's.
